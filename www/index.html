@@ -1858,9 +1858,21 @@ async function boot(){
     }
   }
 
-  // 2) старый локальный аккаунт — предложить офлайн-вход
+  // 2) локальный аккаунт с ключом устройства → автовход
   const meta=JSON.parse(localStorage.getItem('sost.meta')||'null');
-  if(meta&&meta.provider!=='supabase'&&localStorage.getItem('sost.vault')){
+  const lvault=localStorage.getItem('sost.vault');
+  if(meta&&meta.provider!=='supabase'&&lvault&&HAS_CRYPTO){
+    const raw=localStorage.getItem('sost.key');
+    if(raw){
+      try{
+        key=await crypto.subtle.importKey('raw',unb64(raw),{name:'AES-GCM'},false,['encrypt','decrypt']);
+        state=await decData(lvault,key);
+        if(state.onboarded){ enterMain(); return; }
+        startSetup(); return;
+      }catch(e){ /* покажем экран входа */ }
+    }
+  }
+  if(meta&&meta.provider!=='supabase'&&lvault){
     $('#btnOffline').style.display='';
     $('#btnOffline').textContent=(meta.provider==='apple'||meta.provider==='google'||meta.provider==='local-key')
       ? 'Открыть локальные данные (без пароля)' : 'Войти офлайн на этом устройстве';
