@@ -256,6 +256,34 @@ h1,h2,h3,p{margin:0}
   transition:opacity .25s,transform .3s cubic-bezier(.32,.72,0,1);backdrop-filter:blur(20px);max-width:80%;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ---------- v1.11: swipe, meds, quiz ---------- */
+#pages{transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.page.active.from-left{animation:pageInLeft .3s cubic-bezier(.32,.72,0,1)}
+.page.active.from-right{animation:pageInRight .3s cubic-bezier(.32,.72,0,1)}
+@keyframes pageInLeft{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes pageInRight{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.med-check{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 0 1.6px var(--label3);transition:background .2s,box-shadow .2s;background:none}
+.med-check svg{width:15px;height:15px;stroke:#fff;stroke-width:2.2;fill:none;opacity:0;transition:opacity .2s}
+.med-check.on{background:var(--green);box-shadow:none}
+.med-check.on svg{opacity:1}
+.ovl{position:absolute;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;
+  transform:translateY(100%);transition:transform .42s cubic-bezier(.32,.72,0,1)}
+.ovl.show{transform:none}
+.ovl-head{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px}
+.ovl-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 20px 20px}
+.ovl-foot{padding:12px 20px calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column;gap:10px}
+.q-progress{height:3px;background:var(--fill);border-radius:2px;margin:0 20px 16px;overflow:hidden}
+.q-progress i{display:block;height:100%;background:var(--accent);border-radius:2px;transition:width .3s cubic-bezier(.32,.72,0,1)}
+.q-num{font-size:13px;color:var(--label2);letter-spacing:-.08px;padding-bottom:8px}
+.q-text{font-size:24px;line-height:1.22;font-weight:600;letter-spacing:.2px;padding-bottom:22px}
+.q-opt{width:100%;text-align:left;padding:15px 16px;border-radius:16px;background:var(--card);font-size:17px;letter-spacing:-.41px;
+  margin-bottom:8px;box-shadow:0 0 0 .5px rgba(0,0,0,.06);transition:transform .15s,background .2s}
+.q-opt:active{transform:scale(.985)}
+.q-res{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:70%;padding:10px 8px}
+.q-big{font-size:56px;font-weight:700;letter-spacing:-1px;line-height:1}
+.q-big small{font-size:20px;font-weight:500;color:var(--label2);letter-spacing:0}
+
 /* action sheets */
 .sheet-back{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
   background:rgba(0,0,0,.28);opacity:0;transition:opacity .3s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
@@ -381,6 +409,14 @@ h1,h2,h3,p{margin:0}
         <div class="list" id="homeList"></div>
       </div>
       <div class="group">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 6px">
+          <div class="eyebrow">Лекарства</div>
+          <button class="link" id="btnAddMed" style="font-size:15px;font-weight:400">Добавить</button>
+        </div>
+        <div class="list" id="medsList"></div>
+        <p class="caption" id="medsHint" style="padding:8px 4px 0">Напоминания работают, пока приложение открыто.</p>
+      </div>
+      <div class="group">
         <div class="field-label" style="padding-left:4px">Заметка к дню</div>
         <div class="field"><textarea id="homeNote" placeholder="Сон, события, триггеры…"></textarea></div>
       </div>
@@ -411,6 +447,10 @@ h1,h2,h3,p{margin:0}
       <div class="card" style="margin-top:12px">
         <div class="eyebrow" style="margin-bottom:8px">Чаще всего отмечалось</div>
         <div id="topList"></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="eyebrow" style="margin-bottom:8px">Опросники</div>
+        <div id="quizList"></div>
       </div>
       <button class="btn btn-glass" id="btnPdf" style="margin-top:12px">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7.5 10 4.5 4.5L16.5 10"/><path d="M5 17v2.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>
@@ -515,10 +555,10 @@ h1,h2,h3,p{margin:0}
 
       <div class="eyebrow" style="padding:0 4px 6px">О приложении</div>
       <div class="list group">
-        <div class="row"><span class="row-title">Версия</span><span class="row-value">1.0</span></div>
+        <div class="row"><span class="row-title">Версия</span><span class="row-value">1.1</span></div>
         <div class="row" style="flex-direction:column;align-items:flex-start;gap:4px">
           <span class="row-title">Важно</span>
-          <span class="row-sub" style="margin:0">Приложение помогает замечать своё состояние и готовить заметки для специалиста. Оно не ставит диагноз и не заменяет врача. Если становится тяжело — скажи близкому взрослому или обратись к специалисту.</span>
+          <span class="row-sub" style="margin:0">Приложение помогает замечать своё состояние и готовить заметки для специалиста. Оно не ставит диагноз и не заменяет врача. в случае ухудшения состояния рекомендуется обратится к специалисту</span>
         </div>
       </div>
 
@@ -545,6 +585,39 @@ h1,h2,h3,p{margin:0}
       <span>Настройки</span>
     </button>
   </nav>
+</div>
+
+
+<!-- overlays (v1.1) -->
+<div class="ovl" id="ovlQuiz">
+  <div class="ovl-head">
+    <button class="ob-back" id="qzClose" style="font-size:17px">Отмена</button>
+    <span class="ob-step" id="qzStep"></span>
+    <span style="width:58px"></span>
+  </div>
+  <div class="q-progress"><i id="qzBar" style="width:0%"></i></div>
+  <div class="ovl-body" id="qzBody"></div>
+</div>
+
+<div class="ovl" id="ovlMed">
+  <div class="ovl-head">
+    <button class="ob-back" id="medCancel">Отмена</button>
+    <span class="ob-step" id="medTitle">Лекарство</span>
+    <span style="width:58px"></span>
+  </div>
+  <div class="ovl-body">
+    <div class="field-label">Название</div>
+    <div class="field" style="margin-bottom:16px"><input id="medName" placeholder="Например, сертралин"></div>
+    <div class="field-label">Доза</div>
+    <div class="field" style="margin-bottom:16px"><input id="medDose" placeholder="50 мг"></div>
+    <div class="field-label">Время приёма</div>
+    <div class="field" style="margin-bottom:16px"><input id="medTime" type="time" value="09:00"></div>
+    <p class="footnote">Напоминание сработает, пока приложение открыто.</p>
+  </div>
+  <div class="ovl-foot">
+    <button class="btn btn-primary" id="medSave">Сохранить</button>
+    <button class="btn btn-danger" id="medDelete" style="display:none">Удалить лекарство</button>
+  </div>
 </div>
 
 </div><!-- /#app -->
@@ -620,7 +693,7 @@ let tmp={photo:null, dx:new Set(), syms:[]};
 function newState(){
   return {v:1, onboarded:false,
     profile:{name:'',avatar:null,dx:[],syms:[],created:todayKey()},
-    entries:{}, set:{remind:false,remindTime:'21:00'}};
+    entries:{}, set:{remind:false,remindTime:'21:00'}, meds:[], medLog:{}, quizLog:[]};
 }
 function save(){
   clearTimeout(saveTimer);
@@ -688,6 +761,9 @@ function showScreen(id){
   $('#main').classList.remove('active');
 }
 function enterMain(){
+  if(!state.meds)state.meds=[];
+  if(!state.medLog)state.medLog={};
+  if(!state.quizLog)state.quizLog=[];
   $$('.screen').forEach(s=>s.classList.remove('active'));
   $('#main').classList.add('active');
   showPage('home');
@@ -803,6 +879,7 @@ function renderHome(){
   });
   $('#homeNote').value=ent?ent.note||'':'';
   updateHomeHint();
+  renderMeds();
 }
 function updateHomeHint(){
   const ent=state.entries[todayKey()];
@@ -892,7 +969,7 @@ function renderStats(){
     $('#symChips').innerHTML='';
     $('#chartWrap').innerHTML='<div class="no-entries">Добавьте симптомы в профиле</div>';
     $('#chartTitle').textContent='Нет симптомов'; $('#chartLegend').innerHTML='';
-    $('#statGrid').innerHTML=''; $('#topList').innerHTML=''; return;
+    $('#statGrid').innerHTML=''; $('#topList').innerHTML=''; renderQuizList(); return;
   }
   if(!ui.sym||!syms.some(s=>s.id===ui.sym)) ui.sym=pickDefaultSym(dates)||syms[0].id;
   const sym=syms.find(s=>s.id===ui.sym);
@@ -930,6 +1007,7 @@ function renderStats(){
     return '<div style="padding:7px 0"><div style="display:flex;justify-content:space-between;font-size:15px;letter-spacing:-.24px"><span>'+ESC(s.label)+'</span><span style="color:var(--label2)">'+r.days+' '+plural(r.days,['день','дня','дней'])+'</span></div>'+
       '<div style="height:5px;border-radius:3px;background:var(--fill);margin-top:6px;overflow:hidden"><div style="height:100%;width:'+pct+'%;border-radius:3px;background:var(--accent);opacity:.75"></div></div></div>';
   }).join(''):'<div class="footnote">Пока нет данных</div>';
+  renderQuizList();
 }
 
 /* ============================================================
@@ -1169,6 +1247,27 @@ function bind(){
     location.reload();
   });
 
+  /* v1.1: лекарства и опросники */
+  $('#btnAddMed').addEventListener('click',()=>openMedForm(null));
+  $('#medsList').addEventListener('click',e=>{
+    const take=e.target.closest('[data-take]');
+    if(take){ toggleMed(take.dataset.take); return; }
+    const row=e.target.closest('.med-row'); if(!row)return;
+    const m=(state.meds||[]).find(x=>x.id===row.dataset.id); if(m)openMedForm(m);
+  });
+  $('#medCancel').addEventListener('click',closeMedForm);
+  $('#medSave').addEventListener('click',saveMed);
+  $('#medDelete').addEventListener('click',deleteMed);
+  $('#quizList').addEventListener('click',e=>{
+    const b=e.target.closest('[data-quiz]'); if(b)openQuiz(b.dataset.quiz);
+  });
+  $('#qzClose').addEventListener('click',closeQuiz);
+  $('#qzBody').addEventListener('click',e=>{
+    const opt=e.target.closest('.q-opt'); if(opt){ answerQuiz(+opt.dataset.v); return; }
+    if(e.target.id==='qzSave'){ saveQuizResult(); return; }
+    if(e.target.id==='qzAgain'){ if(qzRun){ qzRun.i=0; qzRun.ans=new Array(qzRun.qz.q.length).fill(null); renderQuizStep(); } }
+  });
+
   /* profile */
   $('#profEditName').addEventListener('click',async()=>{
     const r=await sheet({title:'Имя профиля',field:{placeholder:'Как вас называть',value:state.profile.name},actions:[{label:'Сохранить'},{label:'Отмена',style:'cancel'}]});
@@ -1214,16 +1313,260 @@ function renderDayStripOnly(){
 }
 
 const TITLES={home:'Сегодня',stats:'Динамика',profile:'Профиль',settings:'Настройки'};
-function showPage(name){
+function showPage(name,dir){
+  curTab=name;
   $$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
   $$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
   $('#navbarTitle').textContent=TITLES[name]||'';
   const pages=$('#pages'); pages.scrollTop=0; $('.navbar').classList.remove('show');
+  if(dir){ const pg=$('#page-'+name); pg.classList.add(dir>0?'from-left':'from-right'); setTimeout(()=>pg.classList.remove('from-left','from-right'),340); }
   if(name==='home')renderHome();
   if(name==='stats')renderStats();
   if(name==='profile')renderProfile();
   if(name==='settings')renderSettings();
   requestAnimationFrame(reposition);
+}
+
+/* ============================================================
+   v1.1 — свайп между вкладками, лекарства, опросники
+   ============================================================ */
+const TABS=['home','stats','profile','settings'];
+let curTab='home';
+function moveTab(d){
+  const i=TABS.indexOf(curTab), n=i+d;
+  if(n<0||n>=TABS.length)return;
+  showPage(TABS[n],d);
+}
+(function initSwipe(){
+  const el=$('#pages');
+  let active=false,decided=false,x0=0,y0=0,dx=0;
+  el.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1){active=false;return;}
+    if(e.target.closest('.chips,input,textarea,.segmented,.switch,.sheet-card,.ovl')){active=false;return;}
+    const t=e.touches[0]; x0=t.clientX; y0=t.clientY; dx=0; active=true; decided=false;
+  },{passive:true});
+  el.addEventListener('touchmove',e=>{
+    if(!active)return;
+    const t=e.touches[0], ddx=t.clientX-x0, ddy=t.clientY-y0;
+    if(!decided){
+      if(Math.abs(ddx)>14&&Math.abs(ddx)>Math.abs(ddy)*1.4)decided=true;
+      else if(Math.abs(ddy)>14){active=false;return;}
+    }
+    if(decided){
+      dx=ddx;
+      const i=TABS.indexOf(curTab), edge=(i===0&&ddx>0)||(i===TABS.length-1&&ddx<0);
+      if(!edge){el.style.transition='none';el.style.transform='translateX('+(ddx*0.32)+'px)';}
+    }
+  },{passive:true});
+  function finish(){
+    if(!active)return;
+    active=false;
+    el.style.transition=''; el.style.transform='';
+    if(decided&&Math.abs(dx)>55) moveTab(dx<0?1:-1);
+  }
+  el.addEventListener('touchend',finish,{passive:true});
+  el.addEventListener('touchcancel',()=>{active=false;el.style.transition='';el.style.transform='';},{passive:true});
+})();
+
+/* ---------- лекарства ---------- */
+const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const toMin=t=>{const [h,m]=String(t||'0:0').split(':').map(Number);return h*60+m};
+let medEditing=null;
+const medNotified={};
+
+function renderMeds(){
+  const list=state.meds||[], t=todayKey(), log=state.medLog[t]||{};
+  if(!list.length){
+    $('#medsList').innerHTML='<div class="no-entries" style="padding:22px 16px">Лекарства не добавлены</div>';
+    $('#medsHint').style.display='none';
+    return;
+  }
+  $('#medsHint').style.display='';
+  $('#medsList').innerHTML=list.map(m=>{
+    const at=log[m.id];
+    return '<div class="row med-row" data-id="'+m.id+'">'+
+      '<div style="flex:1"><div class="row-title" style="font-size:16px">'+ESC(m.name)+'</div>'+
+      '<div class="row-sub">'+ESC(m.dose||'')+(m.dose?' · ':'')+ESC(m.time||'')+
+      (at?' · <span style="color:var(--green)">принято в '+at+'</span>':'')+'</div></div>'+
+      '<button class="med-check'+(at?' on':'')+'" data-take="'+m.id+'" aria-label="Отметить приём"><svg viewBox="0 0 16 16"><path d="M3 8.4 6.2 11.6 13 4.6"/></svg></button>'+
+    '</div>';
+  }).join('');
+}
+function toggleMed(id){
+  const t=todayKey();
+  if(!state.medLog[t])state.medLog[t]={};
+  if(state.medLog[t][id]) delete state.medLog[t][id];
+  else state.medLog[t][id]=nowHM();
+  save(); renderMeds();
+}
+function openMedForm(med){
+  medEditing=med||null;
+  $('#medTitle').textContent=med?'Лекарство':'Новое лекарство';
+  $('#medName').value=med?med.name:'';
+  $('#medDose').value=med?(med.dose||''):'';
+  $('#medTime').value=med?(med.time||'09:00'):'09:00';
+  $('#medDelete').style.display=med?'':'none';
+  $('#ovlMed').classList.add('show');
+}
+function closeMedForm(){ $('#ovlMed').classList.remove('show'); medEditing=null; }
+function saveMed(){
+  const name=$('#medName').value.trim();
+  if(!name){ toast('Введите название'); return; }
+  const dose=$('#medDose').value.trim(), time=$('#medTime').value||'09:00';
+  if(medEditing){ medEditing.name=name; medEditing.dose=dose; medEditing.time=time; }
+  else { state.meds.push({id:'m'+Date.now().toString(36),name,dose,time}); }
+  if('Notification' in window && Notification.permission==='default'){ try{ Notification.requestPermission(); }catch(e){} }
+  saveNow(); renderMeds(); closeMedForm(); toast('Сохранено');
+}
+function deleteMed(){
+  if(!medEditing)return;
+  state.meds=state.meds.filter(m=>m.id!==medEditing.id);
+  for(const d in state.medLog){ delete state.medLog[d][medEditing.id]; }
+  saveNow(); renderMeds(); closeMedForm(); toast('Лекарство удалено');
+}
+function notify(title,body){
+  toast(title+': '+body);
+  try{
+    if('Notification' in window && Notification.permission==='granted'){
+      new Notification(title,{body:body,icon:'icons/icon-192.png'});
+    }
+  }catch(e){}
+}
+function tickMeds(){
+  if(!state||!state.meds||!state.meds.length)return;
+  const t=todayKey(), hm=nowHM(), log=state.medLog[t]||{}, curM=toMin(hm);
+  for(const m of state.meds){
+    if(!m.time||log[m.id])continue;
+    const d=curM-toMin(m.time);
+    if(d<0||d>120)continue;
+    const k=t+'.'+m.id;
+    if(medNotified[k])continue;
+    medNotified[k]=1;
+    notify('Пора принять '+m.name, (m.dose?m.dose+' · ':'')+m.time);
+  }
+}
+setInterval(tickMeds,20000);
+
+/* ---------- опросники ---------- */
+const QUIZZES={
+ mood:{title:'Настроение',sub:'8 вопросов · последние 2 недели',note:'Адаптация PHQ-9',
+  opts:['Совсем нет','Несколько дней','Больше половины дней','Почти каждый день'],
+  q:['Мало интереса или удовольствия от дел','Подавленное, тоскливое настроение','Трудно заснуть, прерывистый сон или наоборот слишком много сна','Чувство усталости или упадок сил','Плохой аппетит или переедание','Плохое мнение о себе, чувство что вы подводите близких','Трудно сосредоточиться на чтении, учёбе или разговоре','Медлительность или суетливость заметная окружающим'],
+  bands:[[4,'Минимальные признаки'],[9,'Лёгкие'],[14,'Умеренные'],[19,'Умеренно тяжёлые'],[24,'Тяжёлые']]},
+ gad:{title:'Тревога',sub:'7 вопросов · последние 2 недели',note:'Адаптация GAD-7',
+  opts:['Совсем нет','Несколько дней','Больше половины дней','Почти каждый день'],
+  q:['Чувство нервозности, тревоги или взвинченности','Невозможность остановить или контролировать беспокойство','Слишком сильное беспокойство по разным поводам','Трудности с расслаблением','Такое беспокойство что трудно усидеть на месте','Раздражительность','Страх что может случиться что-то ужасное'],
+  bands:[[4,'Минимальные признаки'],[9,'Лёгкие'],[14,'Умеренные'],[21,'Тяжёлые']]},
+ mdq:{title:'Настроение: подъёмы',sub:'7 вопросов',note:'Адаптация скрининга MDQ',
+  opts:['Нет','Да'],
+  q:['Были периоды когда голова работала особенно быстро','Почти не нужно было сна — и было много сил','Начиналось сразу много дел','Была особенно высокая уверенность в себе','Речь становилась быстрее обычного','Тратилось больше денег чем обычно','В такие периоды сильно раздражали другие люди'],
+  bands:[[4,'Ниже порога'],[7,'Возможны признаки подъёма']]},
+ psi:{title:'Необычный опыт',sub:'5 вопросов',note:'Самонаблюдение',
+  opts:['Никогда','Редко','Иногда','Часто'],
+  q:['Слышались звуки или голоса которых не слышали другие','Кажется что люди следят или говорят о вас','Мысли путаются трудно понять собственные','Ощущение что близкие — чужие не настоящие','Как будто эмоции «выключены»'],
+  bands:[[3,'Редко'],[7,'Иногда'],[11,'Часто'],[15,'Очень часто']]},
+ ocir:{title:'Навязчивости',sub:'6 вопросов',note:'Адаптация OCI-R',
+  opts:['Нисколько','Немного','Умеренно','Сильно','Очень сильно'],
+  q:['Постоянные навязчивые мысли от которых трудно избавиться','Проверки: замки свет плита не случилось ли что-то с близкими','Потребность в порядке и симметрии','Счёт или повторение действий','Мытьё и чистка','Избегание предметов мест или людей'],
+  bands:[[11,'Ниже порога'],[24,'Возможны признаки ОКР']]},
+ ptsd:{title:'Стресс и воспоминания',sub:'5 вопросов',note:'Адаптация PC-PTSD-5',
+  opts:['Нет','Да'],
+  q:['Неприятные воспоминания или сны о тяжёлых событиях','Избегание мест людей или разговоров которые напоминают о них','Постоянная настороженность вздрагиваете','Оцепенение: будто ничего не чувствуете','Чувство отделённости от людей'],
+  bands:[[2,'Низкий риск'],[5,'Высокий риск']]},
+ diss:{title:'Ощущение себя',sub:'5 вопросов',note:'Самонаблюдение',
+  opts:['Никогда','Редко','Иногда','Часто'],
+  q:['Ощущение нереальности происходящего','Провалы в памяти потеря времени','Чувство отделённости от собственного тела','Взгляд на себя «со стороны»','Трудно вспомнить что было вчера'],
+  bands:[[3,'Редко'],[7,'Иногда'],[11,'Часто'],[15,'Очень часто']]},
+ soma:{title:'Телесные симптомы',sub:'6 вопросов',note:'Самонаблюдение',
+  opts:['Никогда','Редко','Иногда','Часто'],
+  q:['Боли без причины','Головные боли','Тошнота','Ком в горле','Усталость без причины','Онемение или покалывания'],
+  bands:[[6,'Редко'],[12,'Умеренно'],[18,'Часто']]},
+ scoff:{title:'Питание',sub:'5 вопросов',note:'Адаптация SCOFF',
+  opts:['Нет','Да'],
+  q:['Вызывала ли рвоту чтобы похудеть','Беспокоит что переедаете','Потеря больше 6–7 кг за 3 месяца','Считаете себя слишком толстой','Еда управляет вашей жизнью'],
+  bands:[[1,'Ниже порога'],[5,'Возможны признаки']]},
+ isi:{title:'Сон',sub:'7 вопросов · последние 2 недели',note:'Адаптация ISI',
+  opts:['Нет','Небольшие','Заметные','Сильные','Очень сильные'],
+  q:['Трудно заснуть','Трудно не просыпаться ночью','Трудно не просыпаться слишком рано','Неудовлетворённость сном','Другие замечают что сон вам вредит','Беспокойство о своём сне','Сон мешает днём'],
+  bands:[[7,'Нет проблем'],[14,'Субклиническая'],[21,'Умеренная'],[28,'Тяжёлая']]},
+ emot:{title:'Эмоции и отношения',sub:'6 вопросов',note:'Самонаблюдение',
+  opts:['Никогда','Редко','Иногда','Часто'],
+  q:['Резкие перепады настроения','Страх быть отвергнутой','Импульсивные поступки о которых потом жалею','Чувство пустоты','Трудности в отношениях','Трудно контролировать эмоции'],
+  bands:[[6,'Редко'],[12,'Умеренно'],[18,'Часто']]},
+ sens:{title:'Сенсорные и социальные особенности',sub:'6 вопросов',note:'Адаптация AQ-10',
+  opts:['Совсем не про меня','Скорее нет','Скорее да','Точно про меня'],
+  q:['Замечаю слабые звуки которых не замечают другие','Мне проще говорить на свои темы чем общаться с новыми людьми','Трудно «читать между строк»','Трудно читать выражения лица','Трудно заводить друзей','Трудно переключаться между делами'],
+  bands:[[6,'Низкая'],[12,'Умеренная'],[18,'Высокая']]},
+ asrs:{title:'Внимание и активность',sub:'6 вопросов',note:'Адаптация ASRS',
+  opts:['Никогда','Редко','Иногда','Часто','Очень часто'],
+  q:['Трудно доводить до конца последние детали','Трудно упорядочивать дела','Забываю про дела и обязательства','Трудно с однообразными и скучными заданиями','Трудно удерживать внимание','Отвлекаюсь на то что происходит вокруг'],
+  bands:[[13,'Ниже порога'],[24,'Возможны признаки']]}
+};
+const DX_QUIZ={F20:'psi',F31:'mdq',F32:'mood',F33:'mood',F34:'mood',F40:'gad',F41:'gad',F42:'ocir',F43:'ptsd',F44:'diss',F45:'soma',F50:'scoff',F51:'isi',F60:'emot',F84:'sens',F90:'asrs'};
+
+let qzRun=null;
+const qzMax=qz=>qz.q.length*(qz.opts.length-1);
+const qzBand=(qz,score)=>{ for(const [up,label] of qz.bands){ if(score<=up)return label; } return qz.bands[qz.bands.length-1][1]; };
+
+function renderQuizList(){
+  const codes=[]; for(const c of state.profile.dx){ const id=DX_QUIZ[c]; if(id&&!codes.includes(id))codes.push(id); }
+  if(!codes.length){ $('#quizList').innerHTML='<div class="footnote" style="padding-bottom:2px">Опросники появятся, когда выберете диагноз</div>'; return; }
+  $('#quizList').innerHTML=codes.map(id=>{
+    const qz=QUIZZES[id];
+    const hist=(state.quizLog||[]).filter(x=>x.id===id).slice(-1)[0];
+    return '<button class="row" data-quiz="'+id+'" style="width:100%;text-align:left;padding:11px 0;background:none">'+
+      '<span style="flex:1"><span class="row-title" style="display:block;font-size:16px">'+ESC(qz.title)+'</span>'+
+      '<span class="row-sub" style="display:block">'+(hist?ESC(hist.score+' из '+hist.max+' · '+fmtDay(hist.date)):ESC(qz.sub))+'</span></span>'+
+      '<svg class="row-chevron" viewBox="0 0 8 13"><path d="M1.5 1.5 7 6.5l-5.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'+
+    '</button>';
+  }).join('');
+}
+function openQuiz(id){
+  const qz=QUIZZES[id]; if(!qz)return;
+  qzRun={id,qz,i:0,ans:new Array(qz.q.length).fill(null)};
+  renderQuizStep();
+  $('#ovlQuiz').classList.add('show');
+}
+function closeQuiz(){ $('#ovlQuiz').classList.remove('show'); qzRun=null; }
+function renderQuizStep(){
+  const r=qzRun,qz=r.qz,n=qz.q.length;
+  $('#qzStep').textContent=(r.i+1)+' из '+n;
+  $('#qzBar').style.width=Math.round((r.i)/n*100)+'%';
+  let h='<div class="q-num">Вопрос '+(r.i+1)+' из '+n+'</div>'+
+    '<div class="q-text">'+ESC(qz.q[r.i])+'</div>';
+  qz.opts.forEach((o,v)=>{
+    h+='<button class="q-opt" data-v="'+v+'">'+ESC(o)+'</button>';
+  });
+  h+='<p class="footnote" style="padding-top:6px">'+ESC(qz.note||'')+'</p>';
+  $('#qzBody').innerHTML=h;
+  $('#qzBody').scrollTop=0;
+}
+function answerQuiz(v){
+  const r=qzRun; r.ans[r.i]=v;
+  if(r.i<r.qz.q.length-1){ r.i++; renderQuizStep(); }
+  else renderQuizResult();
+}
+function renderQuizResult(){
+  const r=qzRun,qz=r.qz;
+  const score=r.ans.reduce((a,b)=>a+(b||0),0), max=qzMax(qz);
+  const band=qzBand(qz,score);
+  $('#qzStep').textContent='';
+  $('#qzBar').style.width='100%';
+  $('#qzBody').innerHTML='<div class="q-res">'+
+    '<div class="caption" style="letter-spacing:.3px;text-transform:uppercase;color:var(--label2)">Результат</div>'+
+    '<div class="q-big" style="margin-top:10px">'+score+'<small> / '+max+'</small></div>'+
+    '<div class="title3" style="margin-top:12px">'+ESC(band)+'</div>'+
+    '<p class="footnote" style="margin-top:10px;max-width:280px">'+ESC(qz.note||'')+'<br>Это самонаблюдение, а не диагноз.</p>'+
+    '<button class="btn btn-primary" id="qzSave" style="margin-top:26px">Сохранить в дневник</button>'+
+    '<button class="btn btn-plain" id="qzAgain" style="margin-top:4px">Пройти заново</button>'+
+  '</div>';
+}
+function saveQuizResult(){
+  const r=qzRun,qz=r.qz;
+  const score=r.ans.reduce((a,b)=>a+(b||0),0);
+  state.quizLog=state.quizLog||[];
+  state.quizLog.push({id:r.id,date:todayKey(),at:Date.now(),score:score,max:qzMax(qz),band:qzBand(qz,score)});
+  saveNow(); renderQuizList(); closeQuiz(); toast('Результат сохранён');
 }
 
 /* ============================================================
