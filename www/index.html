@@ -553,6 +553,15 @@ h1,h2,h3,p{margin:0}
         </button>
       </div>
 
+      <div class="eyebrow" style="padding:0 4px 6px">Обратная связь</div>
+      <div class="list group">
+        <button class="row" id="setFeedback" style="width:100%;text-align:left">
+          <span class="ic" style="background:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1 1 0 0 1 1 1V17a1 1 0 0 1-1 1H9l-4.5 3v-3H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z"/><path d="M8 10.5h8M8 13.8h5"/></svg></span>
+          <span class="row-title" style="flex:1">Отзыв или баг</span>
+          <svg class="row-chevron" viewBox="0 0 8 13"><path d="M1.5 1.5 7 6.5l-5.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
       <div class="eyebrow" style="padding:0 4px 6px">О приложении</div>
       <div class="list group">
         <div class="row"><span class="row-title">Версия</span><span class="row-value">1.1</span></div>
@@ -618,6 +627,25 @@ h1,h2,h3,p{margin:0}
     <button class="btn btn-primary" id="medSave">Сохранить</button>
     <button class="btn btn-danger" id="medDelete" style="display:none">Удалить лекарство</button>
   </div>
+</div>
+
+
+<div class="ovl" id="ovlFb">
+  <div class="ovl-head">
+    <button class="ob-back" id="fbCancel">Отмена</button>
+    <span class="ob-step">Обратная связь</span>
+    <span style="width:58px"></span>
+  </div>
+  <div class="ovl-body">
+    <div class="segmented" id="fbKind">
+      <div class="thumb"></div>
+      <button data-k="review" class="sel">Отзыв</button>
+      <button data-k="bug">Баг</button>
+    </div>
+    <div class="field" style="margin-top:14px"><textarea id="fbText" placeholder="Что понравилось или что сломалось?"></textarea></div>
+    <p class="footnote" style="padding:8px 4px 0">Откроется почтовая программа с готовым письмом на cortyyangel@gmail.com — останется нажать «Отправить».</p>
+  </div>
+  <div class="ovl-foot"><button class="btn btn-primary" id="fbSend">Отправить письмом</button></div>
 </div>
 
 </div><!-- /#app -->
@@ -693,7 +721,7 @@ let tmp={photo:null, dx:new Set(), syms:[]};
 function newState(){
   return {v:1, onboarded:false,
     profile:{name:'',avatar:null,dx:[],syms:[],created:todayKey()},
-    entries:{}, set:{remind:false,remindTime:'21:00'}, meds:[], medLog:{}, quizLog:[]};
+    entries:{}, set:{remind:false,remindTime:'21:00'}, meds:[], medLog:{}, quizLog:[], feedbackLog:[]};
 }
 function save(){
   clearTimeout(saveTimer);
@@ -764,6 +792,7 @@ function enterMain(){
   if(!state.meds)state.meds=[];
   if(!state.medLog)state.medLog={};
   if(!state.quizLog)state.quizLog=[];
+  if(!state.feedbackLog)state.feedbackLog=[];
   $$('.screen').forEach(s=>s.classList.remove('active'));
   $('#main').classList.add('active');
   showPage('home');
@@ -1247,6 +1276,15 @@ function bind(){
     location.reload();
   });
 
+  /* v1.1: обратная связь */
+  $('#setFeedback').addEventListener('click',openFb);
+  $('#fbCancel').addEventListener('click',closeFb);
+  $('#fbSend').addEventListener('click',sendFb);
+  $('#fbKind').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-k]'); if(!b)return;
+    fbKind=b.dataset.k; setSeg($('#fbKind'),b);
+  });
+
   /* v1.1: лекарства и опросники */
   $('#btnAddMed').addEventListener('click',()=>openMedForm(null));
   $('#medsList').addEventListener('click',e=>{
@@ -1567,6 +1605,32 @@ function saveQuizResult(){
   state.quizLog=state.quizLog||[];
   state.quizLog.push({id:r.id,date:todayKey(),at:Date.now(),score:score,max:qzMax(qz),band:qzBand(qz,score)});
   saveNow(); renderQuizList(); closeQuiz(); toast('Результат сохранён');
+}
+
+/* ---------- обратная связь (mailto) ---------- */
+const FEEDBACK_EMAIL='cortyyangel@gmail.com';
+const APP_VER='1.1';
+let fbKind='review';
+function openFb(){
+  fbKind='review';
+  $('#fbText').value='';
+  const seg=$('#fbKind');
+  $$('button',seg).forEach(b=>b.classList.toggle('sel',b.dataset.k==='review'));
+  setSeg(seg, seg.querySelector('button[data-k="review"]'));
+  $('#ovlFb').classList.add('show');
+}
+function closeFb(){ $('#ovlFb').classList.remove('show'); }
+function sendFb(){
+  const text=$('#fbText').value.trim();
+  if(!text){ toast('Напишите пару слов'); return; }
+  const subj=(fbKind==='bug'?'[Состояние '+APP_VER+'] Баг':'[Состояние '+APP_VER+'] Отзыв');
+  const body=text+'\n\n—\nверсия '+APP_VER+'\n'+navigator.userAgent;
+  state.feedbackLog=state.feedbackLog||[];
+  state.feedbackLog.push({kind:fbKind,at:Date.now(),text:text});
+  save();
+  closeFb();
+  location.href='mailto:'+FEEDBACK_EMAIL+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+  toast('Открываю почту…');
 }
 
 /* ============================================================
