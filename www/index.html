@@ -287,7 +287,7 @@ h1,h2,h3,p{margin:0}
 .sw{width:32px;height:32px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);transition:transform .15s}
 .sw:active{transform:scale(.92)}
 .sw.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px currentColor}
-.swatches{display:flex;gap:14px;padding:4px 0 2px}
+.swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;padding:4px 0 2px;width:100%;max-width:260px}
 
 /* action sheets */
 .sheet-back{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
@@ -529,6 +529,10 @@ h1,h2,h3,p{margin:0}
         <div class="row" style="flex-direction:column;align-items:flex-start;gap:10px">
           <span class="row-title">Акцентный цвет</span>
           <div class="swatches" id="accentSwatches"></div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:2px">
+            <input type="color" id="accentCustom" value="#007AFF" style="width:46px;height:32px;border:0;background:none;padding:0;cursor:pointer">
+            <span class="row-sub" style="margin:0">Свой цвет</span>
+          </div>
         </div>
       </div>
 
@@ -1456,6 +1460,9 @@ function bind(){
   $('#btnImportLocal').addEventListener('click',()=>$('#localFileInput').click());
   $('#localFileInput').addEventListener('change',onLocalFile);
   $('#setLocalExport').addEventListener('click',exportLocalAccount);
+  $('#accentCustom').addEventListener('input',e=>{
+    state.set.accent=e.target.value; applyAccent(); save(); renderAccents();
+  });
   $('#accentSwatches').addEventListener('click',e=>{
     const b=e.target.closest('.sw'); if(!b)return;
     state.set.accent=b.dataset.c; applyAccent(); save(); renderAccents();
@@ -1858,20 +1865,25 @@ function onLocalFile(e){
   fr.readAsText(f);
 }
 
-/* ---------- акцентный цвет ---------- */
-const ACCENTS=[
-  {n:'Синий', c:'#007AFF'}, {n:'Зелёный', c:'#34C759'}, {n:'Оранжевый', c:'#FF9500'},
-  {n:'Красный', c:'#FF3B30'}, {n:'Розовый', c:'#FF2D55'}, {n:'Фиолетовый', c:'#AF52DE'},
-  {n:'Бирюзовый', c:'#30B0C7'}
-];
+/* ---------- акцентный цвет: палитра ---------- */
+const HUES=[0,24,45,140,175,212,265,330];
+const LIGHT=[0.66,0.57,0.48,0.38];
+function hsl2hex(h,s,l){
+  const a=s*Math.min(l,1-l);
+  const f=n=>{const k=(n+h/30)%12; const c=l-a*Math.max(-1,Math.min(k-3,Math.min(9-k,1))); return Math.round(255*c).toString(16).padStart(2,'0')};
+  return '#'+f(0)+f(8)+f(4);
+}
+const PALETTE=(()=>{ const out=[]; for(const h of HUES) for(const l of LIGHT) out.push(hsl2hex(h,0.85,l)); return out; })();
 function applyAccent(){
   const a=(state&&state.set&&state.set.accent)||'#007AFF';
   document.documentElement.style.setProperty('--accent', a);
+  const ci=$('#accentCustom'); if(ci) ci.value=a;
 }
 function renderAccents(){
   const el=$('#accentSwatches'); if(!el)return;
-  const cur=(state.set&&state.set.accent)||'#007AFF';
-  el.innerHTML=ACCENTS.map(a=>'<button class="sw'+(a.c===cur?' on':'')+'" data-c="'+a.c+'" style="background:'+a.c+';color:'+a.c+'" aria-label="'+a.n+'"></button>').join('');
+  const cur=((state.set&&state.set.accent)||'#007AFF').toLowerCase();
+  el.innerHTML=PALETTE.map(c=>'<button class="sw'+(c.toLowerCase()===cur?' on':'')+'" data-c="'+c+'" style="background:'+c+';color:'+c+'"></button>').join('');
+  const ci=$('#accentCustom'); if(ci) ci.value=cur;
 }
 
 /* ============================================================
