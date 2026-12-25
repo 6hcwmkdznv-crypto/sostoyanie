@@ -50,7 +50,7 @@ jobs:
 
   # ---------- iOS IPA (без подписи) ----------
   ios:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
