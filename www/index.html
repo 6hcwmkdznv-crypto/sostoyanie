@@ -333,6 +333,8 @@ h1,h2,h3,p{margin:0}
     <button class="btn btn-primary" id="btnSignIn">Войти</button>
     <button class="btn btn-ghost" id="btnSignUp">Создать аккаунт</button>
     <button class="btn btn-plain" id="btnOffline" style="display:none;height:34px;font-size:15px">Войти офлайн на этом устройстве</button>
+    <button class="btn btn-plain" id="btnImportLocal" style="height:34px;font-size:15px">Перенести локальный аккаунт из файла</button>
+    <input type="file" id="localFileInput" accept=".json,application/json" style="display:none">
     <p class="caption" id="authNote" style="text-align:center;padding-top:2px">Аккаунт — в Supabase, с подтверждением почты. Записи шифруются паролем на устройстве и синхронизируются в зашифрованном виде.</p>
   </div>
 </div>
@@ -559,6 +561,10 @@ h1,h2,h3,p{margin:0}
           <span class="ic" style="background:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 18.5h14"/></svg></span>
           <span class="row-title" style="flex:1">Экспорт архива (JSON)</span>
           <svg class="row-chevron" viewBox="0 0 8 13"><path d="M1.5 1.5 7 6.5l-5.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="row" id="setLocalExport" style="width:100%;text-align:left">
+          <span class="ic ic-neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="3.5" width="11" height="17" rx="2.2"/><path d="M10.5 18h3"/></svg></span>
+          <span class="row-title" style="flex:1">Экспорт локального аккаунта</span>
         </button>
         <button class="row" id="setDemo" style="width:100%;text-align:left">
           <span class="ic ic-neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>
@@ -1430,6 +1436,9 @@ function bind(){
     location.reload();
   });
 
+  $('#btnImportLocal').addEventListener('click',()=>$('#localFileInput').click());
+  $('#localFileInput').addEventListener('change',onLocalFile);
+  $('#setLocalExport').addEventListener('click',exportLocalAccount);
   /* v1.1: обратная связь */
   $('#setFeedback').addEventListener('click',openFb);
   $('#fbCancel').addEventListener('click',closeFb);
@@ -1785,6 +1794,32 @@ function sendFb(){
   closeFb();
   location.href='mailto:'+FEEDBACK_EMAIL+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
   toast('Открываю почту…');
+}
+
+/* ---------- перенос локального аккаунта файлом ---------- */
+function exportLocalAccount(){
+  const meta=localStorage.getItem('sost.meta'), vault=localStorage.getItem('sost.vault');
+  if(!meta||!vault){ toast('Локального аккаунта нет'); return; }
+  const pack={app:'sostoyanie', kind:'local-account', meta:JSON.parse(meta), vault, updated:localStorage.getItem('sost.updated')||null, key:localStorage.getItem('sost.key')||null};
+  download('sostoyanie-local-account.json', JSON.stringify(pack), 'application/json');
+  toast('Файл сохранён');
+}
+function onLocalFile(e){
+  const f=e.target.files&&e.target.files[0]; if(!f)return;
+  const fr=new FileReader();
+  fr.onload=()=>{
+    try{
+      const d=JSON.parse(fr.result);
+      if(!d||d.kind!=='local-account'||!d.vault||!d.meta) throw new Error('bad');
+      localStorage.setItem('sost.meta', JSON.stringify(d.meta));
+      localStorage.setItem('sost.vault', d.vault);
+      if(d.updated) localStorage.setItem('sost.updated', String(d.updated));
+      if(d.key) localStorage.setItem('sost.key', d.key);
+      toast('Аккаунт перенесён');
+      setTimeout(()=>location.reload(),700);
+    }catch(err){ toast('Не похоже на файл переноса'); }
+  };
+  fr.readAsText(f);
 }
 
 /* ============================================================
