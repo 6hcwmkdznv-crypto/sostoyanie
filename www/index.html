@@ -944,7 +944,8 @@ async function supaSignUp(){
   if(!/^[^@\s]+@[^@\s]+\.[a-zа-я]{2,}$/i.test(email)) return toast('Проверьте адрес почты');
   if(pass.length<6) return toast('Пароль — от 6 символов');
   if(!navigator.onLine) return toast('Нет сети');
-  const r=await sbPost('/auth/v1/signup',{email,password:pass});
+  const back=encodeURIComponent(location.origin+location.pathname);
+  const r=await sbPost('/auth/v1/signup?redirect_to='+back,{email,password:pass});
   if(!r.ok){
     const c=String(r.data.error_code||r.data.msg||r.data.error||'');
     if(/already|exists|registered/i.test(c)) return toast('Такой аккаунт уже есть — нажми «Войти»');
@@ -1886,12 +1887,34 @@ function renderAccents(){
   const ci=$('#accentCustom'); if(ci) ci.value=cur;
 }
 
+/* ---------- вход по ссылке из письма (hash с access_token) ---------- */
+async function handleAuthHash(){
+  const h=location.hash||'';
+  if(h.indexOf('access_token=')<0) return false;
+  const p=new URLSearchParams(h.slice(1));
+  const at=p.get('access_token'), rt=p.get('refresh_token');
+  if(!at) return false;
+  history.replaceState(null,'',location.pathname+location.search);
+  const sess={access_token:at, refresh_token:rt||null,
+    expires_at:Date.now()+((parseInt(p.get('expires_in')||'3600',10))*1000), email:null, user_id:null};
+  try{
+    const r=await fetch(SB_URL+'/auth/v1/user',{headers:{'apikey':SB_KEY,'Authorization':'Bearer '+at}});
+    if(r.ok){ const d=await r.json(); sess.email=d.email||null; sess.user_id=d.id||null; }
+  }catch(e){}
+  sbSetSession(sess);
+  if(sess.email) localStorage.setItem('sost.meta', JSON.stringify({provider:'supabase', email:sess.email}));
+  return true;
+}
+
 /* ============================================================
    BOOT
    ============================================================ */
 async function boot(){
   bind();
   if(!HAS_CRYPTO) toast('В этом окружении шифрование недоступно — откройте файл в браузере');
+
+  // 0) пришли по ссылке подтверждения почты → сохраняем сессию
+  const fromLink=await handleAuthHash();
 
   // 1) активная Supabase-сессия → автовход
   const sess=sbSession();
@@ -1930,6 +1953,7 @@ async function boot(){
   } else if(sess&&sess.email){
     $('#authEmail').value=sess.email;
   }
+  if(fromLink) toast('Почта подтверждена — войди по паролю');
   showScreen('scr-welcome');
 }
 
