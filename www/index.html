@@ -967,7 +967,7 @@ async function offlineAuth(){
   const meta=JSON.parse(localStorage.getItem('sost.meta')||'null');
   const vault=localStorage.getItem('sost.vault');
   if(!meta||!vault){ toast('Локальный аккаунт не найден'); return; }
-  if(meta.provider==='apple'||meta.provider==='google'){
+  if(meta.provider==='apple'||meta.provider==='google'||meta.provider==='local-key'){
     const raw=localStorage.getItem('sost.key');
     if(!raw){ toast('Ключ устройства не найден'); return; }
     try{
@@ -1807,17 +1807,36 @@ function exportLocalAccount(){
 function onLocalFile(e){
   const f=e.target.files&&e.target.files[0]; if(!f)return;
   const fr=new FileReader();
-  fr.onload=()=>{
+  fr.onload=async()=>{
     try{
       const d=JSON.parse(fr.result);
-      if(!d||d.kind!=='local-account'||!d.vault||!d.meta) throw new Error('bad');
-      localStorage.setItem('sost.meta', JSON.stringify(d.meta));
-      localStorage.setItem('sost.vault', d.vault);
-      if(d.updated) localStorage.setItem('sost.updated', String(d.updated));
-      if(d.key) localStorage.setItem('sost.key', d.key);
-      toast('Аккаунт перенесён');
-      setTimeout(()=>location.reload(),700);
-    }catch(err){ toast('Не похоже на файл переноса'); }
+      if(d && d.kind==='local-account' && d.vault && d.meta){
+        localStorage.setItem('sost.meta', JSON.stringify(d.meta));
+        localStorage.setItem('sost.vault', d.vault);
+        if(d.updated) localStorage.setItem('sost.updated', String(d.updated));
+        if(d.key) localStorage.setItem('sost.key', d.key);
+        toast('Аккаунт перенесён');
+        setTimeout(()=>location.reload(),700);
+        return;
+      }
+      if(d && d.profile && d.entries){
+        // старый экспорт архива (открытый JSON)
+        const st=newState();
+        st.profile=Object.assign(st.profile, d.profile||{});
+        st.entries=d.entries||{};
+        st.onboarded=true;
+        const raw=crypto.getRandomValues(new Uint8Array(32));
+        const k=await crypto.subtle.importKey('raw', raw, {name:'AES-GCM'}, false, ['encrypt','decrypt']);
+        localStorage.setItem('sost.vault', await encData(st,k));
+        localStorage.setItem('sost.key', b64(raw));
+        localStorage.setItem('sost.meta', JSON.stringify({provider:'local-key', email:''}));
+        localStorage.setItem('sost.updated', String(Date.now()));
+        toast('Аккаунт перенесён');
+        setTimeout(()=>location.reload(),700);
+        return;
+      }
+      toast('В файле нет данных аккаунта');
+    }catch(err){ toast('Не получилось прочитать файл'); }
   };
   fr.readAsText(f);
 }
@@ -1848,7 +1867,7 @@ async function boot(){
   const meta=JSON.parse(localStorage.getItem('sost.meta')||'null');
   if(meta&&meta.provider!=='supabase'&&localStorage.getItem('sost.vault')){
     $('#btnOffline').style.display='';
-    $('#btnOffline').textContent=(meta.provider==='apple'||meta.provider==='google')
+    $('#btnOffline').textContent=(meta.provider==='apple'||meta.provider==='google'||meta.provider==='local-key')
       ? 'Открыть локальные данные (без пароля)' : 'Войти офлайн на этом устройстве';
     if(meta.email) $('#authEmail').value=meta.email;
   } else if(sess&&sess.email){
