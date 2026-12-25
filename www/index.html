@@ -863,6 +863,7 @@ async function afterSbAuth(d, email, pass){
   const sess={access_token:d.access_token, refresh_token:d.refresh_token||null,
     expires_at:Date.now()+((d.expires_in||3600)*1000), email:email, user_id:(d.user&&d.user.id)||null};
   sbSetSession(sess);
+  const oldRawKey=localStorage.getItem('sost.key');
   key=await deriveKey(pass, await saltFromEmail(email));
   try{ const raw=await crypto.subtle.exportKey('raw',key); localStorage.setItem('sost.key', b64(raw)); }catch(e){}
 
@@ -882,7 +883,16 @@ async function afterSbAuth(d, email, pass){
   state=null;
   if(blob){
     try{ state=await decData(blob,key); localStorage.setItem('sost.vault',blob); }
-    catch(e){ state=null; }
+    catch(e){
+      state=null;
+      // старые локальные данные были зашифрованы ключом устройства — переносим их
+      if(oldRawKey){
+        try{
+          const ok=await crypto.subtle.importKey('raw',unb64(oldRawKey),{name:'AES-GCM'},false,['encrypt','decrypt']);
+          state=await decData(blob,ok);
+        }catch(e2){ state=null; }
+      }
+    }
   }
   if(!state) state=newState();
   if(state.onboarded) enterMain(); else startSetup();
@@ -950,9 +960,19 @@ async function supaLogout(){
 async function offlineAuth(){
   const meta=JSON.parse(localStorage.getItem('sost.meta')||'null');
   const vault=localStorage.getItem('sost.vault');
+  if(!meta||!vault){ toast('Локальный аккаунт не найден'); return; }
+  if(meta.provider==='apple'||meta.provider==='google'){
+    const raw=localStorage.getItem('sost.key');
+    if(!raw){ toast('Ключ устройства не найден'); return; }
+    try{
+      key=await crypto.subtle.importKey('raw',unb64(raw),{name:'AES-GCM'},false,['encrypt','decrypt']);
+      state=await decData(vault,key);
+      if(state.onboarded)enterMain(); else startSetup();
+    }catch(e){ toast('Не удалось открыть данные'); }
+    return;
+  }
   const pass=$('#authPass').value;
-  if(!meta||!vault||meta.provider==='supabase'){ toast('Локальный аккаунт не найден'); return; }
-  if(pass.length<6) return toast('Пароль — от 6 символов');
+  if(pass.length<6) return toast('Введите пароль');
   const k=await deriveKey(pass, meta.salt||await saltFromEmail(meta.email||''));
   try{ state=await decData(vault,k); key=k; if(state.onboarded)enterMain(); else startSetup(); }
   catch(e){ toast('Неверный пароль'); }
@@ -1793,6 +1813,8 @@ async function boot(){
   const meta=JSON.parse(localStorage.getItem('sost.meta')||'null');
   if(meta&&meta.provider!=='supabase'&&localStorage.getItem('sost.vault')){
     $('#btnOffline').style.display='';
+    $('#btnOffline').textContent=(meta.provider==='apple'||meta.provider==='google')
+      ? 'Открыть локальные данные (без пароля)' : 'Войти офлайн на этом устройстве';
     if(meta.email) $('#authEmail').value=meta.email;
   } else if(sess&&sess.email){
     $('#authEmail').value=sess.email;
