@@ -28,7 +28,7 @@ html,body{margin:0;height:100%}
   --nav:rgba(249,249,249,.78);
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
+  :root{
     --bg:#000000; --card:#1C1C1E; --card2:#2C2C2E;
     --label:#FFFFFF; --label2:rgba(235,235,245,.60); --label3:rgba(235,235,245,.30);
     --sep:rgba(84,84,88,.55); --separator:rgba(84,84,88,.65);
@@ -37,14 +37,6 @@ html,body{margin:0;height:100%}
     --nav:rgba(22,22,24,.78);
   }
 }
-:root[data-theme="dark"]{
-    --bg:#000000; --card:#1C1C1E; --card2:#2C2C2E;
-    --label:#FFFFFF; --label2:rgba(235,235,245,.60); --label3:rgba(235,235,245,.30);
-    --sep:rgba(84,84,88,.55); --separator:rgba(84,84,88,.65);
-    --accent:#0A84FF; --fill:rgba(118,118,128,.24); --fill2:rgba(118,118,128,.36);
-    --glass:rgba(44,44,48,.72); --glassHi:rgba(255,255,255,.18);
-    --nav:rgba(22,22,24,.78);
-  }
 html{-webkit-text-size-adjust:100%}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,"Segoe UI",Roboto,sans-serif;
@@ -297,32 +289,6 @@ h1,h2,h3,p{margin:0}
 .sw.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px currentColor}
 .swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;padding:4px 0 2px;width:100%;max-width:260px}
 
-/* ---------- v1.3: дневник, журнал, теплокарта, кризис, темы ---------- */
-.stepper{display:flex;align-items:center;gap:10px}
-.stepper b{font-size:19px;font-weight:600;min-width:26px;text-align:center;letter-spacing:-.2px}
-.stepper button{width:32px;height:32px;border-radius:50%;background:var(--fill2);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;color:var(--label)}
-.minichip{padding:8px 13px;border-radius:16px;background:var(--fill);font-size:14px;letter-spacing:-.15px;color:var(--label);transition:background .2s,color .2s}
-.minichip.on{background:var(--accent);color:#fff}
-.chipwrap{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 4px}
-.evrow{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 4px}
-.evbtn{padding:9px 14px;border-radius:18px;background:var(--fill);font-size:14px;letter-spacing:-.15px;color:var(--label);display:flex;align-items:center;gap:6px;transition:transform .15s,background .2s}
-.evbtn:active{transform:scale(.96)}
-.evbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.heat i{aspect-ratio:1;border-radius:5px;display:block;background:var(--fill)}
-.seg7 button{font-size:14px;padding:8px 0}
-.warncard{background:rgba(255,149,0,.14);border-radius:20px;padding:14px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:flex-start}
-.warncard svg{width:22px;height:22px;flex:none;stroke:#b26a00;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
-.warncard b{font-size:15px;letter-spacing:-.2px}
-.warncard p{font-size:13px;color:var(--label2);margin-top:2px;letter-spacing:-.08px;line-height:1.3}
-.jrow{display:flex;gap:10px;padding:10px 0;border-top:.5px solid var(--separator);font-size:14px;letter-spacing:-.2px;align-items:flex-start}
-.jrow:first-child{border-top:0}
-.jrow .jt{color:var(--label2);font-size:12px;flex:none;min-width:60px;padding-top:1px}
-.breath{width:120px;height:120px;border-radius:50%;margin:8px auto 0;background:var(--accent);opacity:.14;animation:br 12s ease-in-out infinite}
-@keyframes br{0%,100%{transform:scale(.7)}50%{transform:scale(1.05)}}
-.cr-head{font-size:20px;font-weight:600;letter-spacing:-.3px;margin-top:18px}
-.cr-p{font-size:15px;color:var(--label2);letter-spacing:-.2px;margin-top:4px;line-height:1.35}
-
 /* action sheets */
 .sheet-back{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
   background:rgba(0,0,0,.28);opacity:0;transition:opacity .3s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
@@ -437,7 +403,6 @@ h1,h2,h3,p{margin:0}
         <div class="eyebrow" id="homeDate"></div>
         <h1 class="large-title">Сегодня</h1>
       </div>
-      <div id="homeWarn"></div>
       <div class="day-strip" id="dayStrip"></div>
       <div class="group">
         <div class="eyebrow" style="padding:0 4px 6px">Симптомы</div>
@@ -450,10 +415,6 @@ h1,h2,h3,p{margin:0}
         </div>
         <div class="list" id="medsList"></div>
         <p class="caption" id="medsHint" style="padding:8px 4px 0">Напоминания работают, пока приложение открыто.</p>
-      </div>
-      <div class="group" id="dailyGroup">
-        <div class="eyebrow" style="padding:0 4px 6px">Дневник</div>
-        <div class="list" id="dailyList"></div>
       </div>
       <div class="group">
         <div class="field-label" style="padding-left:4px">Заметка к дню</div>
@@ -490,20 +451,6 @@ h1,h2,h3,p{margin:0}
       <div class="card" style="margin-top:12px">
         <div class="eyebrow" style="margin-bottom:8px">Опросники</div>
         <div id="quizList"></div>
-      </div>
-      <div class="card" style="margin-top:12px">
-        <div class="eyebrow" style="margin-bottom:10px">Теплокарта месяца</div>
-        <div class="heat" id="heat"></div>
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--label3);padding-top:8px"><span>меньше</span><span>больше</span></div>
-      </div>
-      <div class="card" style="margin-top:12px" id="corrCard">
-        <div class="eyebrow" style="margin-bottom:8px">Что совпадает</div>
-        <div id="corrList"></div>
-      </div>
-      <div class="card" style="margin-top:12px">
-        <div class="eyebrow" style="margin-bottom:8px">Журнал событий</div>
-        <div id="journalList"></div>
-        <button class="btn btn-plain" id="btnJournalAll" style="height:36px;font-size:15px">Весь журнал</button>
       </div>
       <button class="btn btn-glass" id="btnPdf" style="margin-top:12px">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7.5 10 4.5 4.5L16.5 10"/><path d="M5 17v2.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>
@@ -589,18 +536,6 @@ h1,h2,h3,p{margin:0}
         </div>
       </div>
 
-      <div class="list group">
-        <div class="row" style="flex-direction:column;align-items:flex-start;gap:8px">
-          <span class="row-title">Тема</span>
-          <div class="segmented" id="themeSeg" style="width:100%">
-            <div class="thumb"></div>
-            <button data-t="auto" class="sel">Авто</button>
-            <button data-t="light">Светлая</button>
-            <button data-t="dark">Тёмная</button>
-          </div>
-        </div>
-      </div>
-
       <div class="eyebrow" style="padding:0 4px 6px">Безопасность</div>
       <div class="list group">
         <div class="row">
@@ -615,14 +550,6 @@ h1,h2,h3,p{margin:0}
           <span class="ic ic-neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="3.5"/><path d="m11 12 8-8M16 7l2.5 2.5M14 9l2 2"/></svg></span>
           <span class="row-title" style="flex:1">Сменить пароль</span>
           <svg class="row-chevron" viewBox="0 0 8 13"><path d="M1.5 1.5 7 6.5l-5.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-
-      <div class="list group">
-        <button class="row" id="setPin" style="width:100%;text-align:left">
-          <span class="ic ic-neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.4 10.5V8a3.6 3.6 0 0 1 7.2 0v2.5"/><circle cx="12" cy="15" r="1.1"/></svg></span>
-          <span class="row-title" style="flex:1">PIN-код</span>
-          <span class="row-value" id="setPinState" style="font-size:15px">выкл</span>
         </button>
       </div>
 
@@ -652,10 +579,6 @@ h1,h2,h3,p{margin:0}
           <span class="row-title" style="flex:1">Экспорт архива (JSON)</span>
           <svg class="row-chevron" viewBox="0 0 8 13"><path d="M1.5 1.5 7 6.5l-5.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <button class="row" id="setCsv" style="width:100%;text-align:left">
-          <span class="ic ic-neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10v17H7z"/><path d="M10 8h4M10 12h4M10 16h4"/></svg></span>
-          <span class="row-title" style="flex:1">Экспорт CSV</span>
-        </button>
         <button class="row" id="setLocalExport" style="width:100%;text-align:left">
           <span class="ic ic-neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="3.5" width="11" height="17" rx="2.2"/><path d="M10.5 18h3"/></svg></span>
           <span class="row-title" style="flex:1">Экспорт локального аккаунта</span>
@@ -675,18 +598,9 @@ h1,h2,h3,p{margin:0}
         </button>
       </div>
 
-      <div class="eyebrow" style="padding:0 4px 6px">Помощь</div>
-      <div class="list group">
-        <button class="row" id="setCrisis" style="width:100%;text-align:left">
-          <span class="ic" style="background:#FF3B30"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-9.7A4.3 4.3 0 0 1 12 8.2a4.3 4.3 0 0 1 7.5 2.6c0 5.1-7.5 9.7-7.5 9.7z"/></svg></span>
-          <span class="row-title" style="flex:1">Если плохо</span>
-          <svg class="row-chevron" viewBox="0 0 8 13"><path d="M1.5 1.5 7 6.5l-5.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-
       <div class="eyebrow" style="padding:0 4px 6px">О приложении</div>
       <div class="list group">
-        <div class="row"><span class="row-title">Версия</span><span class="row-value">1.3</span></div>
+        <div class="row"><span class="row-title">Версия</span><span class="row-value">1.2</span></div>
         <div class="row" style="flex-direction:column;align-items:flex-start;gap:4px">
           <span class="row-title">Важно</span>
           <span class="row-sub" style="margin:0">Приложение помогает замечать своё состояние и готовить заметки для специалиста. Оно не ставит диагноз и не заменяет врача. в случае ухудшения состояния рекомендуется обратится к специалисту</span>
@@ -768,26 +682,6 @@ h1,h2,h3,p{margin:0}
     <p class="footnote" style="padding:8px 4px 0">Откроется почтовая программа с готовым письмом на cortyyangel@gmail.com — останется нажать «Отправить».</p>
   </div>
   <div class="ovl-foot"><button class="btn btn-primary" id="fbSend">Отправить письмом</button></div>
-</div>
-
-
-<div class="ovl" id="ovlJournal">
-  <div class="ovl-head">
-    <button class="ob-back" id="jnClose">Назад</button>
-    <span class="ob-step">Журнал событий</span>
-    <span style="width:58px"></span>
-  </div>
-  <div class="ovl-body" id="jnBody"></div>
-  <div class="ovl-foot"><button class="btn btn-primary" id="jnAddHelped">＋ Что помогло</button></div>
-</div>
-
-<div class="ovl" id="ovlCrisis">
-  <div class="ovl-head">
-    <button class="ob-back" id="crClose">Назад</button>
-    <span class="ob-step">Если плохо</span>
-    <span style="width:58px"></span>
-  </div>
-  <div class="ovl-body" id="crBody"></div>
 </div>
 
 </div><!-- /#app -->
@@ -877,7 +771,7 @@ let tmp={photo:null, dx:new Set(), syms:[]};
 function newState(){
   return {v:1, onboarded:false,
     profile:{name:'',avatar:null,dx:[],syms:[],created:todayKey()},
-    entries:{}, set:{remind:false,remindTime:'21:00',accent:'#007AFF'}, meds:[], medLog:{}, quizLog:[], feedbackLog:[], events:[], crisis:{contacts:[],helps:[]}};
+    entries:{}, set:{remind:false,remindTime:'21:00',accent:'#007AFF'}, meds:[], medLog:{}, quizLog:[], feedbackLog:[]};
 }
 function save(){
   clearTimeout(saveTimer);
@@ -953,15 +847,10 @@ function enterMain(){
   if(!state.feedbackLog)state.feedbackLog=[];
   if(!state.set)state.set={remind:false,remindTime:'21:00'};
   if(!state.set.accent)state.set.accent='#007AFF';
-  if(!state.set.theme)state.set.theme='auto';
-  if(state.set.pin===undefined)state.set.pin='';
-  if(!state.events)state.events=[];
-  if(!state.crisis)state.crisis={contacts:[],helps:[]};
-  applyAccent(); applyTheme();
+  applyAccent();
   $$('.screen').forEach(s=>s.classList.remove('active'));
   $('#main').classList.add('active');
   showPage('home');
-  checkPinOnEnter();
 }
 
 /* ============================================================
@@ -1197,9 +1086,6 @@ function renderHome(){
   $('#homeNote').value=ent?ent.note||'':'';
   updateHomeHint();
   renderMeds();
-  renderDaily();
-  renderWarn();
-  renderJournal();
 }
 function updateHomeHint(){
   const ent=state.entries[todayKey()];
@@ -1289,8 +1175,7 @@ function renderStats(){
     $('#symChips').innerHTML='';
     $('#chartWrap').innerHTML='<div class="no-entries">Добавьте симптомы в профиле</div>';
     $('#chartTitle').textContent='Нет симптомов'; $('#chartLegend').innerHTML='';
-    $('#statGrid').innerHTML=''; $('#topList').innerHTML=''; renderQuizList();
-    renderHeat(); renderCorr(); return;
+    $('#statGrid').innerHTML=''; $('#topList').innerHTML=''; renderQuizList(); return;
   }
   if(!ui.sym||!syms.some(s=>s.id===ui.sym)) ui.sym=pickDefaultSym(dates)||syms[0].id;
   const sym=syms.find(s=>s.id===ui.sym);
@@ -1329,8 +1214,6 @@ function renderStats(){
       '<div style="height:5px;border-radius:3px;background:var(--fill);margin-top:6px;overflow:hidden"><div style="height:100%;width:'+pct+'%;border-radius:3px;background:var(--accent);opacity:.75"></div></div></div>';
   }).join(''):'<div class="footnote">Пока нет данных</div>';
   renderQuizList();
-  renderHeat();
-  renderCorr();
 }
 
 /* ============================================================
@@ -1375,8 +1258,6 @@ function renderSettings(){
   if(chp) chp.style.display=(meta&&meta.provider==='email')?'':'none';
   renderSyncState();
   renderAccents();
-  const ts=$('#themeSeg'); if(ts) setSeg(ts, ts.querySelector('button[data-t="'+(state.set.theme||'auto')+'"]'));
-  const ps=$('#setPinState'); if(ps) ps.textContent=state.set.pin?'вкл':'выкл';
 }
 
 /* ============================================================
@@ -1586,66 +1467,6 @@ function bind(){
   $('#accentSwatches').addEventListener('click',e=>{
     const b=e.target.closest('.sw'); if(!b)return;
     state.set.accent=b.dataset.c; applyAccent(); save(); renderAccents();
-  });
-
-  /* v1.3 */
-  $('#dailyList').addEventListener('click',e=>{
-    const segBtn=e.target.closest('.segmented[data-daily] button[data-v]');
-    if(segBtn){
-      const seg=segBtn.closest('.segmented'), key=seg.dataset.daily;
-      const ent=touchEntry(); ent[key]=+segBtn.dataset.v;
-      setSeg(seg,segBtn); save(); return;
-    }
-    const st=e.target.closest('[data-step]');
-    if(st){
-      const ent=touchEntry(), k=st.dataset.step, d=+st.dataset.dir;
-      if(k==='ritual') ent.ritual=Math.max(0,(ent.ritual||0)+d);
-      if(k==='focus') ent.focusMin=Math.max(0,(ent.focusMin||0)+d);
-      save(); renderDaily(); return;
-    }
-    const bc=e.target.closest('[data-body]');
-    if(bc){ const ent=touchEntry(); ent.body=ent.body||[]; const b=bc.dataset.body;
-      const i=ent.body.indexOf(b); if(i>=0)ent.body.splice(i,1); else ent.body.push(b);
-      save(); bc.classList.toggle('on'); return; }
-    const eb=e.target.closest('[data-ev]');
-    if(eb){ if(eb.dataset.ev==='helped'){ addHelped(); } else addEvent(eb.dataset.ev); }
-  });
-  $('#dailyList').addEventListener('input',e=>{
-    if(e.target.id==='sleepH'){ const ent=touchEntry(); const v=parseFloat(e.target.value); ent.sleepH=isNaN(v)?null:v; save(); }
-  });
-  $('#btnJournalAll').addEventListener('click',()=>{ renderJournalFull(); $('#ovlJournal').classList.add('show'); });
-  $('#jnClose').addEventListener('click',()=>$('#ovlJournal').classList.remove('show'));
-  $('#jnAddHelped').addEventListener('click',addHelped);
-  $('#setCrisis').addEventListener('click',openCrisis);
-  $('#crClose').addEventListener('click',()=>$('#ovlCrisis').classList.remove('show'));
-  $('#crBody').addEventListener('click',async e=>{
-    if(e.target.id==='crAddContact'){
-      const r1=await sheet({title:'Имя',field:{placeholder:'например, мама'},actions:[{label:'Далее'},{label:'Отмена',style:'cancel'}]});
-      if(r1.cancel||!r1.value.trim())return;
-      const r2=await sheet({title:'Телефон',field:{placeholder:'+7…'},actions:[{label:'Сохранить'},{label:'Отмена',style:'cancel'}]});
-      if(r2.cancel||!r2.value.trim())return;
-      state.crisis.contacts=state.crisis.contacts||[];
-      state.crisis.contacts.push({name:r1.value.trim(), phone:r2.value.trim()});
-      saveNow(); renderCrisis(); return;
-    }
-    const del=e.target.closest('[data-delc]');
-    if(del){ state.crisis.contacts.splice(+del.dataset.delc,1); saveNow(); renderCrisis(); }
-  });
-  $('#themeSeg').addEventListener('click',e=>{
-    const b=e.target.closest('button[data-t]'); if(!b)return;
-    state.set.theme=b.dataset.t; applyTheme(); save(); setSeg($('#themeSeg'),b);
-  });
-  $('#setCsv').addEventListener('click',exportCsv);
-  $('#setPin').addEventListener('click',async()=>{
-    if(state.set.pin){
-      const r=await sheet({title:'Убрать PIN?',actions:[{label:'Убрать',style:'destructive'},{label:'Отмена',style:'cancel'}]});
-      if(r.cancel)return;
-      state.set.pin=''; await saveNow(); renderSettings(); toast('PIN убран'); return;
-    }
-    const r=await sheet({title:'Новый PIN (4 цифры)',field:{placeholder:'••••'},actions:[{label:'Сохранить'},{label:'Отмена',style:'cancel'}]});
-    if(r.cancel||!r.value)return;
-    if(!/^\d{4}$/.test(r.value.trim()))return toast('Нужны ровно 4 цифры');
-    state.set.pin=await pinHash(r.value.trim()); await saveNow(); renderSettings(); toast('PIN установлен');
   });
 
   /* v1.1: обратная связь */
@@ -1976,7 +1797,7 @@ function saveQuizResult(){
 
 /* ---------- обратная связь (mailto) ---------- */
 const FEEDBACK_EMAIL='cortyyangel@gmail.com';
-const APP_VER='1.3';
+const APP_VER='1.2';
 let fbKind='review';
 function openFb(){
   fbKind='review';
@@ -2083,249 +1904,6 @@ async function handleAuthHash(){
   sbSetSession(sess);
   if(sess.email) localStorage.setItem('sost.meta', JSON.stringify({provider:'supabase', email:sess.email}));
   return true;
-}
-
-/* ============================================================
-   v1.3: дневник (сон/настроение/ритуалы/сенсорика/фокус/тело),
-   журнал событий, теплокарта, корреляции, ранние признаки,
-   кризис-план, тема, CSV, PIN
-   ============================================================ */
-const KINDS={
-  flashback:{t:'Флешбэк'}, dissoc:{t:'Выпала'}, binge:{t:'Эпизод'},
-  unusual:{t:'Необычный опыт'}, sideeffect:{t:'Побочка'}, helped:{t:'Что помогло'}
-};
-const SQ=['Ужасно','Плохо','Нормально','Хорошо','Отлично'];
-const BODY=['Голова','Лицо','Грудь','Живот','Спина','Руки','Ноги'];
-const hasDx=c=>(state.profile.dx||[]).includes(c);
-const dayEntry=()=>state.entries[todayKey()]||{};
-
-function renderDaily(){
-  const e=dayEntry();
-  let h='';
-  // сон
-  h+='<div class="row sym-row" style="flex-direction:column;align-items:stretch">'+
-     '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'+
-       '<div class="row-title">Сон, часов</div>'+
-       '<input id="sleepH" type="number" step="0.5" min="0" max="24" inputmode="decimal" placeholder="—" value="'+(e.sleepH!=null?e.sleepH:'')+'" style="width:78px;text-align:right;font-size:17px;border:0;background:none;outline:0;color:var(--label);letter-spacing:-.3px">'+
-     '</div>'+
-     '<div class="segmented score-seg" data-daily="sleepQ"><div class="thumb" style="opacity:0"></div>'+
-       SQ.map((l,v)=>'<button data-v="'+v+'">'+l+'</button>').join('')+
-     '</div></div>';
-  // настроение (биполярное)
-  if(hasDx('F31')||hasDx('F34')){
-    h+='<div class="row sym-row" style="flex-direction:column;align-items:stretch">'+
-      '<div class="row-title">Настроение</div>'+
-      '<div class="segmented score-seg seg7" data-daily="mood"><div class="thumb" style="opacity:0"></div>'+
-      [-3,-2,-1,0,1,2,3].map(v=>'<button data-v="'+v+'">'+(v>0?'+':'')+v+'</button>').join('')+
-      '</div></div>';
-  }
-  // ритуалы
-  if(hasDx('F42')){
-    h+='<div class="row"><div class="row-title">Ритуалы сегодня</div>'+
-      '<div class="stepper"><button data-step="ritual" data-dir="-1">−</button><b>'+(e.ritual||0)+'</b><button data-step="ritual" data-dir="1">+</button></div></div>';
-  }
-  // сенсорная нагрузка
-  if(hasDx('F84')){
-    h+='<div class="row sym-row" style="flex-direction:column;align-items:stretch">'+
-      '<div class="row-title">Сенсорная нагрузка</div>'+
-      '<div class="segmented score-seg" data-daily="sensory"><div class="thumb" style="opacity:0"></div>'+
-      ['Нет','Слабо','Средне','Сильно','Очень'].map((l,v)=>'<button data-v="'+v+'">'+l+'</button>').join('')+
-      '</div></div>';
-  }
-  // фокус
-  if(hasDx('F90')){
-    h+='<div class="row"><div class="row-title">Минут в фокусе</div>'+
-      '<div class="stepper"><button data-step="focus" data-dir="-15">−</button><b>'+(e.focusMin||0)+'</b><button data-step="focus" data-dir="15">+</button></div></div>';
-  }
-  // тело
-  if(hasDx('F45')){
-    const body=e.body||[];
-    h+='<div class="row sym-row" style="flex-direction:column;align-items:stretch">'+
-      '<div class="row-title">Где болит</div><div class="chipwrap">'+
-      BODY.map(b=>'<button class="minichip'+(body.includes(b)?' on':'')+'" data-body="'+b+'">'+b+'</button>').join('')+
-      '</div></div>';
-  }
-  // события
-  const evs=[];
-  if(hasDx('F43')) evs.push(['flashback','Флешбэк']);
-  if(hasDx('F44')) evs.push(['dissoc','Выпала']);
-  if(hasDx('F50')) evs.push(['binge','Эпизод']);
-  if(hasDx('F20')) evs.push(['unusual','Необычный опыт']);
-  if((state.meds||[]).length) evs.push(['sideeffect','Побочка']);
-  evs.push(['helped','Что помогло']);
-  h+='<div class="row sym-row" style="flex-direction:column;align-items:stretch">'+
-    '<div class="row-title" style="margin-bottom:2px">Записать сейчас</div>'+
-    '<div class="evrow">'+evs.map(x=>'<button class="evbtn" data-ev="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>';
-
-  $('#dailyList').innerHTML=h;
-  $$('#dailyList .segmented').forEach(seg=>{
-    const key=seg.dataset.daily, v=e[key];
-    const b=[...seg.children].find(x=>x.dataset&&x.dataset.v===String(v));
-    setSeg(seg, (v!==undefined&&v!==null)?b:null);
-  });
-}
-
-function addEvent(kind,note){
-  state.events=state.events||[];
-  state.events.push({id:'e'+Date.now().toString(36), ts:Date.now(), kind:kind, note:note||''});
-  if(kind==='helped'&&note){
-    state.crisis=state.crisis||{contacts:[],helps:[]};
-    state.crisis.helps=state.crisis.helps||[];
-    if(!state.crisis.helps.includes(note)) state.crisis.helps.push(note);
-  }
-  save(); renderJournal(); toast('Записано');
-  if($('#ovlJournal').classList.contains('show')) renderJournalFull();
-}
-function evRow(x){
-  const d=new Date(x.ts);
-  const tm=d.getDate()+' '+MN[d.getMonth()]+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-  return '<div class="jrow"><span class="jt">'+tm+'</span><span style="flex:1">'+(KINDS[x.kind]?KINDS[x.kind].t:x.kind)+(x.note?' — '+ESC(x.note):'')+'</span></div>';
-}
-function renderJournal(){
-  const el=$('#journalList'); if(!el)return;
-  const ev=(state.events||[]).slice(-3).reverse();
-  el.innerHTML=ev.length?ev.map(evRow).join(''):'<div class="footnote" style="padding-bottom:6px">Пока пусто</div>';
-}
-function renderJournalFull(){
-  const ev=(state.events||[]).slice().reverse();
-  $('#jnBody').innerHTML=ev.length?ev.map(evRow).join(''):'<div class="no-entries">Событий пока нет</div>';
-}
-
-/* ---------- теплокарта ---------- */
-function renderHeat(){
-  const el=$('#heat'); if(!el)return;
-  const syms=state.profile.syms||[];
-  const t=new Date(); t.setHours(0,0,0,0);
-  const cells=[];
-  const start=addDays(t,-(70-1));
-  // выравниваем по понедельнику
-  const shift=(start.getDay()+6)%7;
-  for(let i=0;i<shift;i++) cells.push('<i style="background:transparent"></i>');
-  for(let i=0;i<70;i++){
-    const d=addDays(start,i), k=keyOf(d);
-    const e=state.entries[k];
-    let val=null;
-    if(e&&e.s){
-      const vals=syms.map(s=>e.s[s.id]).filter(v=>v!==undefined);
-      if(vals.length) val=vals.reduce((a,b)=>a+b,0)/vals.length;
-    }
-    const op=val===null?0:0.15+Math.min(0.85, val/4*0.85);
-    cells.push('<i style="background:'+(val===null?'var(--fill)':'var(--accent)')+';opacity:'+(val===null?1:op.toFixed(2))+'"></i>');
-  }
-  el.innerHTML=cells.join('');
-}
-
-/* ---------- корреляции ---------- */
-function meanScore(k){
-  const e=state.entries[k]; if(!e||!e.s)return null;
-  const v=Object.values(e.s).filter(x=>x!==undefined);
-  return v.length? v.reduce((a,b)=>a+b,0)/v.length : null;
-}
-function renderCorr(){
-  const el=$('#corrList'); if(!el)return;
-  const days=Object.keys(state.entries).filter(k=>meanScore(k));
-  const out=[];
-  if(days.length>=4){
-    const withSleep=days.map(k=>({k,v:meanScore(k),h:(state.entries[k].sleepH!=null?state.entries[k].sleepH:null)})).filter(x=>x.h!=null);
-    if(withSleep.length>=4){
-      const lo=withSleep.filter(x=>x.h<6), hi=withSleep.filter(x=>x.h>=6);
-      if(lo.length&&hi.length){
-        const avgA=(lo.reduce((a,b)=>a+b.v,0)/lo.length).toFixed(1).replace('.',',');
-        const avgB=(hi.reduce((a,b)=>a+b.v,0)/hi.length).toFixed(1).replace('.',',');
-        out.push('<p class="footnote" style="padding:4px 0">Сон меньше 6 ч — '+avgA+' · сон 6+ ч — '+avgB+'</p>');
-      }
-    }
-    const withMed=days.filter(k=>{const l=state.medLog[k]; return l&&Object.keys(l).length;});
-    const noMed=days.filter(k=>{const l=state.medLog[k]; return !l||!Object.keys(l).length;});
-    if(withMed.length>=3&&noMed.length>=3){
-      const a=(withMed.reduce((s,k)=>s+meanScore(k),0)/withMed.length).toFixed(1).replace('.',',');
-      const b=(noMed.reduce((s,k)=>s+meanScore(k),0)/noMed.length).toFixed(1).replace('.',',');
-      out.push('<p class="footnote" style="padding:4px 0">Дни с лекарством — '+a+' · без — '+b+'</p>');
-    }
-    const withNote=days.filter(k=>(state.entries[k].note||'').trim().length>0);
-    if(withNote.length>=3&&days.length-withNote.length>=3){
-      const a=(withNote.reduce((s,k)=>s+meanScore(k),0)/withNote.length).toFixed(1).replace('.',',');
-      const b=(days.filter(k=>!(state.entries[k].note||'').trim()).reduce((s,k)=>s+meanScore(k),0)/(days.length-withNote.length)).toFixed(1).replace('.',',');
-      out.push('<p class="footnote" style="padding:4px 0">Дни с заметкой — '+a+' · без — '+b+'</p>');
-    }
-  }
-  el.innerHTML=out.length?out.join(''):'<div class="footnote">Пока мало данных — появится после 4+ дней записей</div>';
-}
-
-/* ---------- ранние признаки ---------- */
-function trendWarn(){
-  const syms=state.profile.syms||[];
-  if(!syms.length)return null;
-  const t=new Date(); t.setHours(0,0,0,0);
-  const avg=(from,to)=>{ let s=0,n=0; for(let i=from;i<=to;i++){ const v=meanScore(keyOf(addDays(t,-i))); if(v!=null){s+=v;n++;} } return n>=1? s/n : null; };
-  const last=avg(0,2), before=avg(3,9);
-  if(last!=null&&before!=null&&before>0&&(last-before)>0.5) return {last,before};
-  return null;
-}
-function renderWarn(){
-  const w=trendWarn();
-  $('#homeWarn').innerHTML = w? ('<div class="warncard"><svg viewBox="0 0 24 24"><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/><path d="M10.6 3.9 2.5 18a1.5 1.5 0 0 0 1.3 2.2h16.4A1.5 1.5 0 0 0 21.5 18L13.4 3.9a1.6 1.6 0 0 0-2.8 0z"/></svg><div><b>Последние 3 дня хуже обычного</b><p>Средняя оценка '+w.last.toFixed(1).replace('.',',')+' против '+w.before.toFixed(1).replace('.',',')+' до этого. Это не диагноз — просто повод присмотреться.</p></div></div>') : '';
-}
-
-/* ---------- кризис-план ---------- */
-function renderCrisis(){
-  const c=state.crisis||{contacts:[],helps:[]};
-  let h='';
-  h+='<div class="warncard"><div><b>Если сейчас тяжело</b><p>Подыши медленно. Всё, что ты чувствуешь, — временно. Если страшно — скажи близкому взрослому. При угрозе жизни — 112.</p></div></div>';
-  h+='<div class="cr-head">Дыхание 4 — 7 — 8</div><div class="breath"></div><p class="cr-p">Вдох 4 секунды → задержка 7 → выдох 8. Повтори 3–4 цикла.</p>';
-  h+='<div class="cr-head">Заземление 5-4-3-2-1</div><p class="cr-p">5 вещей, которые видишь · 4 — слышишь · 3 — которых касаешься · 2 — чувствуешь носом · 1 — пробуешь на вкус.</p>';
-  h+='<div class="cr-head">Мои контакты</div>';
-  h+= (c.contacts&&c.contacts.length)? c.contacts.map((ct,i)=>'<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:.5px solid var(--separator)"><span style="flex:1"><b style="font-size:16px">'+ESC(ct.name)+'</b><br><span class="footnote">'+ESC(ct.phone)+'</span></span><a href="tel:'+ESC(ct.phone)+'" class="btn btn-ghost" style="width:auto;height:38px;padding:0 16px;border-radius:19px;text-decoration:none;display:inline-flex;font-size:15px">Позвонить</a><button class="minichip" data-delc="'+i+'">✕</button></div>').join('') : '<div class="footnote">пока нет контактов</div>';
-  h+='<button class="btn btn-ghost" id="crAddContact" style="margin-top:12px">Добавить контакт</button>';
-  h+='<div class="cr-head">Что помогает</div>';
-  h+= (c.helps&&c.helps.length)? c.helps.map(x=>'<p class="cr-p">• '+ESC(x)+'</p>').join('') : '<p class="cr-p">пока пусто — добавь, что помогает в плохие дни</p>';
-  $('#crBody').innerHTML=h;
-}
-function openCrisis(){ renderCrisis(); $('#ovlCrisis').classList.add('show'); }
-
-/* ---------- тема ---------- */
-function applyTheme(){
-  const t=(state&&state.set&&state.set.theme)||'auto';
-  if(t==='auto') document.documentElement.removeAttribute('data-theme');
-  else document.documentElement.setAttribute('data-theme', t);
-}
-
-/* ---------- CSV ---------- */
-function exportCsv(){
-  const rows=[['date','symptom','score']];
-  for(const [d,e] of Object.entries(state.entries)){
-    for(const s of state.profile.syms){ if(e.s&&e.s[s.id]!==undefined) rows.push([d,s.label,e.s[s.id]]); }
-  }
-  const csv='\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
-  download('sostoyanie.csv', csv, 'text/csv');
-  toast('CSV сохранён');
-}
-
-/* ---------- PIN ---------- */
-async function pinHash(pin){ return await sha256b64('pin:'+pin); }
-function showPinGate(){
-  if(sessionStorage.getItem('pinOk'))return;
-  const ov=document.createElement('div'); ov.className='ovl show'; ov.id='pinGate';
-  ov.innerHTML='<div class="ovl-body" style="justify-content:center;align-items:center;text-align:center">'+
-    '<div class="q-text" style="padding:0 0 14px">Введите PIN</div>'+
-    '<div class="field" style="width:200px"><input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center;letter-spacing:8px;font-size:22px"></div>'+
-    '<button class="btn btn-primary" id="pinGo" style="width:200px;margin-top:12px">ОК</button></div>';
-  document.body.appendChild(ov);
-  const go=async()=>{
-    const v=$('#pinInput').value.trim();
-    if(await pinHash(v)===state.set.pin){ sessionStorage.setItem('pinOk','1'); ov.remove(); }
-    else { $('#pinInput').value=''; $('#pinInput').placeholder='неверно'; }
-  };
-  $('#pinGo').addEventListener('click',go);
-  $('#pinInput').addEventListener('keydown',e=>{ if(e.key==='Enter')go(); });
-}
-function checkPinOnEnter(){ if(state&&state.set&&state.set.pin) showPinGate(); }
-
-
-async function addHelped(){
-  const r=await sheet({title:'Что помогло?',field:{placeholder:'прогулка, душ, звонок, музыка…'},actions:[{label:'Записать'},{label:'Отмена',style:'cancel'}]});
-  if(r.cancel||!r.value||!r.value.trim())return;
-  addEvent('helped', r.value.trim());
 }
 
 /* ============================================================
