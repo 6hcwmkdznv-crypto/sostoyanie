@@ -897,8 +897,8 @@ async function supaSignIn(){
   const r=await sbPost('/auth/v1/token?grant_type=password',{email,password:pass});
   if(!r.ok){
     const c=String(r.data.error_code||r.data.error||'');
-    if(c==='email_not_confirmed') return toast('Почта не подтверждена — перейди по ссылке из письма');
-    return toast('Неверная почта или пароль');
+    if(c==='email_not_confirmed') return toast('Почта ещё не подтверждена — перейди по ссылке из письма');
+    return toast('Неверная почта или пароль. Впервые здесь? Жми «Создать аккаунт»');
   }
   await afterSbAuth(r.data, email, pass);
   toast('Вы вошли');
