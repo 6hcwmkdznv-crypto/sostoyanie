@@ -1,0 +1,36 @@
+name: db-setup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply SQL to Supabase
+        env:
+          SUPABASE_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          REF: axrkphtxqjopqsozvget
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error
+          token = os.environ.get('SUPABASE_TOKEN','').strip()
+          ref = os.environ['REF']
+          if not token:
+              print('Secret SUPABASE_ACCESS_TOKEN is missing'); raise SystemExit(1)
+          sql = open('supabase.sql', encoding='utf-8').read()
+          req = urllib.request.Request(
+              f'https://api.supabase.com/v1/projects/{ref}/database/query',
+              data=json.dumps({'query': sql}).encode(),
+              headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'})
+          try:
+              r = urllib.request.urlopen(req)
+              print('status', r.status)
+              print(r.read().decode()[:2000])
+          except urllib.error.HTTPError as e:
+              print('HTTP', e.code, e.read().decode()[:2000]); raise SystemExit(1)
+          PY
