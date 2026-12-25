@@ -148,7 +148,7 @@ h1,h2,h3,p{margin:0}
 @media (prefers-color-scheme: dark){ .tab.active{background:rgba(255,255,255,.13)} .tabbar{box-shadow:inset 0 .5px 0 rgba(255,255,255,.16),0 0 0 .5px rgba(255,255,255,.08),0 10px 34px rgba(0,0,0,.5)} }
 
 /* ---------- main shell ---------- */
-#main{position:absolute;inset:0;display:none;flex-direction:column}
+#main{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
 #main.active{display:flex}
 #pages{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 92px);scroll-behavior:smooth}
 .navbar{position:sticky;top:0;z-index:20;height:calc(env(safe-area-inset-top,0px) + 44px);padding-top:env(safe-area-inset-top,0px);
@@ -159,7 +159,7 @@ h1,h2,h3,p{margin:0}
 .navbar.show{opacity:1}
 .page{display:none;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 0}
 .page.active{display:block;animation:pageIn .32s cubic-bezier(.32,.72,0,1)}
-@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pageIn{from{transform:translateY(8px)}to{transform:none}}
 .page-head{padding:14px 4px 18px}
 .page-head .eyebrow{margin-bottom:3px}
 .page-head .large-title{margin:0}
@@ -260,8 +260,8 @@ h1,h2,h3,p{margin:0}
 #pages{transition:transform .3s cubic-bezier(.32,.72,0,1)}
 .page.active.from-left{animation:pageInLeft .3s cubic-bezier(.32,.72,0,1)}
 .page.active.from-right{animation:pageInRight .3s cubic-bezier(.32,.72,0,1)}
-@keyframes pageInLeft{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
-@keyframes pageInRight{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes pageInLeft{from{transform:translateX(26px)}to{transform:none}}
+@keyframes pageInRight{from{transform:translateX(-26px)}to{transform:none}}
 .med-check{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
   box-shadow:inset 0 0 0 1.6px var(--label3);transition:background .2s,box-shadow .2s;background:none}
 .med-check svg{width:15px;height:15px;stroke:#fff;stroke-width:2.2;fill:none;opacity:0;transition:opacity .2s}
@@ -1553,20 +1553,15 @@ function moveTab(d){
       if(Math.abs(ddx)>14&&Math.abs(ddx)>Math.abs(ddy)*1.4)decided=true;
       else if(Math.abs(ddy)>14){active=false;return;}
     }
-    if(decided){
-      dx=ddx;
-      const i=TABS.indexOf(curTab), edge=(i===0&&ddx>0)||(i===TABS.length-1&&ddx<0);
-      if(!edge){el.style.transition='none';el.style.transform='translateX('+(ddx*0.32)+'px)';}
-    }
+    if(decided){ dx=ddx; }
   },{passive:true});
   function finish(){
     if(!active)return;
     active=false;
-    el.style.transition=''; el.style.transform='';
     if(decided&&Math.abs(dx)>55) moveTab(dx<0?1:-1);
   }
   el.addEventListener('touchend',finish,{passive:true});
-  el.addEventListener('touchcancel',()=>{active=false;el.style.transition='';el.style.transform='';},{passive:true});
+  el.addEventListener('touchcancel',()=>{active=false;},{passive:true});
 })();
 
 /* ---------- лекарства ---------- */
