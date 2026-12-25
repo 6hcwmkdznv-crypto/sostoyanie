@@ -284,6 +284,11 @@ h1,h2,h3,p{margin:0}
 .q-big{font-size:56px;font-weight:700;letter-spacing:-1px;line-height:1}
 .q-big small{font-size:20px;font-weight:500;color:var(--label2);letter-spacing:0}
 
+.sw{width:32px;height:32px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);transition:transform .15s}
+.sw:active{transform:scale(.92)}
+.sw.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px currentColor}
+.swatches{display:flex;gap:14px;padding:4px 0 2px}
+
 /* action sheets */
 .sheet-back{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
   background:rgba(0,0,0,.28);opacity:0;transition:opacity .3s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
@@ -517,6 +522,14 @@ h1,h2,h3,p{margin:0}
           <span class="ic ic-neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H14"/><path d="M17 8.5 20.5 12 17 15.5M9.5 12h10.5"/></svg></span>
           <span class="row-title" style="flex:1;color:var(--red)">Выйти из аккаунта</span>
         </button>
+      </div>
+
+      <div class="eyebrow" style="padding:0 4px 6px">Оформление</div>
+      <div class="list group">
+        <div class="row" style="flex-direction:column;align-items:flex-start;gap:10px">
+          <span class="row-title">Акцентный цвет</span>
+          <div class="swatches" id="accentSwatches"></div>
+        </div>
       </div>
 
       <div class="eyebrow" style="padding:0 4px 6px">Безопасность</div>
@@ -754,7 +767,7 @@ let tmp={photo:null, dx:new Set(), syms:[]};
 function newState(){
   return {v:1, onboarded:false,
     profile:{name:'',avatar:null,dx:[],syms:[],created:todayKey()},
-    entries:{}, set:{remind:false,remindTime:'21:00'}, meds:[], medLog:{}, quizLog:[], feedbackLog:[]};
+    entries:{}, set:{remind:false,remindTime:'21:00',accent:'#007AFF'}, meds:[], medLog:{}, quizLog:[], feedbackLog:[]};
 }
 function save(){
   clearTimeout(saveTimer);
@@ -828,6 +841,9 @@ function enterMain(){
   if(!state.medLog)state.medLog={};
   if(!state.quizLog)state.quizLog=[];
   if(!state.feedbackLog)state.feedbackLog=[];
+  if(!state.set)state.set={remind:false,remindTime:'21:00'};
+  if(!state.set.accent)state.set.accent='#007AFF';
+  applyAccent();
   $$('.screen').forEach(s=>s.classList.remove('active'));
   $('#main').classList.add('active');
   showPage('home');
@@ -1236,6 +1252,7 @@ function renderSettings(){
   const chp=$('#setChangePass');
   if(chp) chp.style.display=(meta&&meta.provider==='email')?'':'none';
   renderSyncState();
+  renderAccents();
 }
 
 /* ============================================================
@@ -1439,6 +1456,11 @@ function bind(){
   $('#btnImportLocal').addEventListener('click',()=>$('#localFileInput').click());
   $('#localFileInput').addEventListener('change',onLocalFile);
   $('#setLocalExport').addEventListener('click',exportLocalAccount);
+  $('#accentSwatches').addEventListener('click',e=>{
+    const b=e.target.closest('.sw'); if(!b)return;
+    state.set.accent=b.dataset.c; applyAccent(); save(); renderAccents();
+  });
+
   /* v1.1: обратная связь */
   $('#setFeedback').addEventListener('click',openFb);
   $('#fbCancel').addEventListener('click',closeFb);
@@ -1834,6 +1856,22 @@ function onLocalFile(e){
     }catch(err){ toast('Не получилось прочитать файл'); }
   };
   fr.readAsText(f);
+}
+
+/* ---------- акцентный цвет ---------- */
+const ACCENTS=[
+  {n:'Синий', c:'#007AFF'}, {n:'Зелёный', c:'#34C759'}, {n:'Оранжевый', c:'#FF9500'},
+  {n:'Красный', c:'#FF3B30'}, {n:'Розовый', c:'#FF2D55'}, {n:'Фиолетовый', c:'#AF52DE'},
+  {n:'Бирюзовый', c:'#30B0C7'}
+];
+function applyAccent(){
+  const a=(state&&state.set&&state.set.accent)||'#007AFF';
+  document.documentElement.style.setProperty('--accent', a);
+}
+function renderAccents(){
+  const el=$('#accentSwatches'); if(!el)return;
+  const cur=(state.set&&state.set.accent)||'#007AFF';
+  el.innerHTML=ACCENTS.map(a=>'<button class="sw'+(a.c===cur?' on':'')+'" data-c="'+a.c+'" style="background:'+a.c+';color:'+a.c+'" aria-label="'+a.n+'"></button>').join('');
 }
 
 /* ============================================================
