@@ -1,0 +1,9 @@
+{
+  "appId": "com.sostoyanie.app",
+  "appName": "Состояние",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https"
+  }
+}

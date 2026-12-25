@@ -1,0 +1,109 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------- сайт (GitHub Pages) ----------
+  web:
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # ---------- Android APK (debug, устанавливается сразу) ----------
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm install
+      - run: npx cap add android
+      - run: npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  # ---------- iOS IPA (без подписи) ----------
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx cap add ios
+      - run: npx cap sync ios
+      - name: Pods (if CocoaPods project)
+        run: |
+          if [ -f ios/App/Podfile ]; then
+            cd ios/App && pod install
+          fi
+      - name: Build unsigned app
+        run: |
+          cd ios/App
+          if [ -d App.xcworkspace ]; then
+            PROJ="-workspace App.xcworkspace"
+          else
+            PROJ="-project App.xcodeproj"
+          fi
+          xcodebuild $PROJ -scheme App -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package IPA
+        run: |
+          cd ios/App
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr ../../Sostoyanie-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa-unsigned
+          path: Sostoyanie-unsigned.ipa
+
+  # ---------- Windows EXE (Electron) ----------
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare
+        shell: bash
+        run: cp -r www electron/www
+      - name: Install and build
+        shell: bash
+        run: |
+          cd electron
+          npm install
+          npx electron-builder --win --x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: electron/dist/*.exe

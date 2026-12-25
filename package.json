@@ -1,0 +1,19 @@
+{
+  "name": "sostoyanie",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Состояние — дневник симптомов и самонаблюдения",
+  "scripts": {
+    "cap:sync": "cap sync",
+    "android:add": "cap add android",
+    "ios:add": "cap add ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}
