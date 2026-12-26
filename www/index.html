@@ -679,7 +679,7 @@ h1,h2,h3,p{margin:0}
       <button data-k="bug">Баг</button>
     </div>
     <div class="field" style="margin-top:14px"><textarea id="fbText" placeholder="Что понравилось или что сломалось?"></textarea></div>
-    <p class="footnote" style="padding:8px 4px 0">Откроется почтовая программа с готовым письмом на cortyyangel@gmail.com — останется нажать «Отправить».</p>
+    <p class="footnote" style="padding:8px 4px 0">Откроется почта с готовым письмом — оно уйдёт админу, останется нажать «Отправить».</p>
   </div>
   <div class="ovl-foot"><button class="btn btn-primary" id="fbSend">Отправить письмом</button></div>
 </div>
@@ -1796,7 +1796,7 @@ function saveQuizResult(){
 }
 
 /* ---------- обратная связь (mailto) ---------- */
-const FEEDBACK_EMAIL='cortyyangel@gmail.com';
+const FEEDBACK_EMAIL=atob('Y29ydHl5YW5nZWxAZ21haWwuY29t');
 const APP_VER='1.2';
 let fbKind='review';
 function openFb(){
