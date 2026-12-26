@@ -383,16 +383,17 @@ h1,h2,h3,p{margin:0}
     <p class="subhead" style="color:var(--label2);margin-top:10px">Дневник симптомов и самонаблюдения. Записи шифруются на устройстве и синхронизируются между устройствами.</p>
   </div>
   <div class="ob-foot">
+    <button class="btn btn-primary" id="btnDevice">Начать — на этом устройстве</button>
+    <div class="divider-text" style="margin:8px 0">или по почте</div>
     <div class="field"><input id="authEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Почта"></div>
     <div class="field"><input id="authPass" type="password" autocomplete="current-password" placeholder="Пароль, от 6 символов"></div>
-    <button class="btn btn-primary" id="btnSignIn">Войти</button>
+    <button class="btn btn-ghost" id="btnSignIn">Войти</button>
     <button class="btn btn-ghost" id="btnSignUp">Создать аккаунт</button>
-    <button class="btn btn-plain" id="btnDevice" style="height:40px;font-size:15px">Продолжить без почты — на этом устройстве</button>
     <button class="btn btn-plain" id="btnOffline" style="display:none;height:34px;font-size:15px">Войти офлайн на этом устройстве</button>
     <button class="btn btn-plain" id="btnImportLocal" style="height:34px;font-size:15px">Перенести локальный аккаунт из файла</button>
     <input type="file" id="localFileInput" accept=".json,application/json" style="display:none">
-    <p class="caption" id="authNote" style="text-align:center;padding-top:2px">Аккаунт — в Supabase, с подтверждением почты. Записи шифруются паролем на устройстве и синхронизируются в зашифрованном виде.</p>
-  </div>
+    <p class="caption" id="authNote" style="text-align:center;padding-top:2px">«Начать» — аккаунт на этом устройстве, без почты. Или войди по почте, чтобы синхронизировать данные между устройствами.</p>
+    </div>
 </div>
 
 <!-- ================= SETUP 1 ================= -->
@@ -691,6 +692,11 @@ h1,h2,h3,p{margin:0}
 
       <div class="eyebrow" style="padding:0 4px 6px">Обратная связь</div>
       <div class="list group">
+        <button class="row" id="setReviews" style="width:100%;text-align:left">
+          <span class="ic" style="background:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c2.8 0 5 1.9 5 4.4s-2.2 4.4-5 4.4c-.5 0-1-.1-1.5-.2L7.5 13l.6-2.3C6.8 10 6 9.1 6 7.9 6 5.4 9.2 3.5 12 3.5z"/><path d="M9 17.5h7M9 20.5h4"/></svg></span>
+          <span class="row-title" style="flex:1">Отзывы</span>
+          <svg class="row-chevron" viewBox="0 0 8 13"><path d="M1.5 1.5 7 6.5l-5.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
         <button class="row" id="setFeedback" style="width:100%;text-align:left">
           <span class="ic" style="background:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1 1 0 0 1 1 1V17a1 1 0 0 1-1 1H9l-4.5 3v-3H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z"/><path d="M8 10.5h8M8 13.8h5"/></svg></span>
           <span class="row-title" style="flex:1">Отзыв или баг</span>
@@ -709,7 +715,7 @@ h1,h2,h3,p{margin:0}
 
       <div class="eyebrow" style="padding:0 4px 6px">О приложении</div>
       <div class="list group">
-        <div class="row"><span class="row-title">Версия</span><span class="row-value">1.3</span></div>
+        <div class="row"><span class="row-title">Версия</span><span class="row-value">1.4</span></div>
         <div class="row" style="flex-direction:column;align-items:flex-start;gap:4px">
           <span class="row-title">Важно</span>
           <span class="row-sub" style="margin:0">Приложение помогает замечать своё состояние и готовить заметки для специалиста. Оно не ставит диагноз и не заменяет врача. в случае ухудшения состояния рекомендуется обратится к специалисту</span>
@@ -811,6 +817,17 @@ h1,h2,h3,p{margin:0}
     <span style="width:58px"></span>
   </div>
   <div class="ovl-body" id="crBody"></div>
+</div>
+
+
+<div class="ovl" id="ovlReviews">
+  <div class="ovl-head">
+    <button class="ob-back" id="rvClose">Назад</button>
+    <span class="ob-step">Отзывы</span>
+    <span style="width:58px"></span>
+  </div>
+  <div class="ovl-body" id="rvBody"></div>
+  <div class="ovl-foot"><a class="btn btn-primary" id="rvNew" target="_blank" rel="noopener" style="text-decoration:none">Написать отзыв</a></div>
 </div>
 
 </div><!-- /#app -->
@@ -1678,6 +1695,8 @@ function bind(){
 
   /* v1.1: обратная связь */
   $('#setFeedback').addEventListener('click',openFb);
+  $('#setReviews').addEventListener('click',openReviews);
+  $('#rvClose').addEventListener('click',()=>$('#ovlReviews').classList.remove('show'));
   $('#fbCancel').addEventListener('click',closeFb);
   $('#fbSend').addEventListener('click',sendFb);
   $('#fbKind').addEventListener('click',e=>{
@@ -2038,7 +2057,7 @@ function saveQuizResult(){
 
 /* ---------- обратная связь (mailto) ---------- */
 const FEEDBACK_EMAIL=atob('Y29ydHl5YW5nZWxAZ21haWwuY29t');
-const APP_VER='1.3';
+const APP_VER='1.4';
 let fbKind='review';
 function openFb(){
   fbKind='review';
@@ -2433,6 +2452,28 @@ async function deviceAuth(){
   key=k; state=newState();
   await saveNow();
   startSetup();
+}
+
+/* ---------- страница отзывов (GitHub Issues) ---------- */
+const RV_REPO='6hcwmkdznv-crypto/sostoyanie';
+async function openReviews(){
+  $('#ovlReviews').classList.add('show');
+  $('#rvBody').innerHTML='<div class="no-entries">Загрузка…</div>';
+  $('#rvNew').href='https://github.com/'+RV_REPO+'/issues/new?labels='+encodeURIComponent('отзыв')+'&title='+encodeURIComponent('Отзыв: ');
+  try{
+    const r=await fetch('https://api.github.com/repos/'+RV_REPO+'/issues?state=all&per_page=30');
+    const arr=await r.json();
+    const list=(Array.isArray(arr)?arr:[]).filter(x=>!x.pull_request);
+    if(!list.length){ $('#rvBody').innerHTML='<div class="no-entries">Пока отзывов нет — будь первой</div>'; return; }
+    $('#rvBody').innerHTML=list.map(x=>{
+      const d=new Date(x.created_at);
+      const who=x.user&&x.user.login?'@'+x.user.login:'';
+      return '<div style="padding:12px 0;border-bottom:.5px solid var(--separator)">'+
+        '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--label2)"><span>'+ESC(who)+'</span><span>'+d.getDate()+' '+MN[d.getMonth()]+' '+d.getFullYear()+'</span></div>'+
+        '<div class="row-title" style="font-size:16px;margin-top:3px">'+ESC(x.title)+'</div>'+
+        '<div class="row-sub" style="white-space:pre-wrap">'+ESC((x.body||'').slice(0,600))+'</div></div>';
+    }).join('');
+  }catch(e){ $('#rvBody').innerHTML='<div class="no-entries">Не удалось загрузить</div>'; }
 }
 
 /* ============================================================
