@@ -552,7 +552,10 @@ h1,h2,h3,p{margin:0}
         <div class="caption" id="profSince" style="margin-top:3px"></div>
       </div>
       <div class="stat-grid" id="profStats" style="margin-top:0;margin-bottom:22px"></div>
-      <div class="eyebrow" style="padding:0 4px 6px">Наблюдаемые состояния</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 6px">
+        <div class="eyebrow">Наблюдаемые состояния</div>
+        <button id="btnEditDx" style="font-size:15px;color:var(--accent);font-weight:500">Изменить</button>
+      </div>
       <div class="list" id="dxList"></div>
       <div class="group" style="margin-top:18px">
         <div class="list">
@@ -715,7 +718,7 @@ h1,h2,h3,p{margin:0}
 
       <div class="eyebrow" style="padding:0 4px 6px">О приложении</div>
       <div class="list group">
-        <div class="row"><span class="row-title">Версия</span><span class="row-value">1.4</span></div>
+        <div class="row"><span class="row-title">Версия</span><span class="row-value">1.5</span></div>
         <div class="row" style="flex-direction:column;align-items:flex-start;gap:4px">
           <span class="row-title">Важно</span>
           <span class="row-sub" style="margin:0">Приложение помогает замечать своё состояние и готовить заметки для специалиста. Оно не ставит диагноз и не заменяет врача. в случае ухудшения состояния рекомендуется обратится к специалисту</span>
@@ -819,6 +822,16 @@ h1,h2,h3,p{margin:0}
   <div class="ovl-body" id="crBody"></div>
 </div>
 
+
+<div class="ovl" id="ovlDx">
+  <div class="ovl-head">
+    <button class="ob-back" id="dxClose">Назад</button>
+    <span class="ob-step">Диагнозы</span>
+    <span style="width:58px"></span>
+  </div>
+  <div class="ovl-body" id="dxBody"></div>
+  <div class="ovl-foot"><button class="btn btn-primary" id="dxSave">Сохранить</button></div>
+</div>
 
 <div class="ovl" id="ovlReviews">
   <div class="ovl-head">
@@ -1696,6 +1709,13 @@ function bind(){
   /* v1.1: обратная связь */
   $('#setFeedback').addEventListener('click',openFb);
   $('#setReviews').addEventListener('click',openReviews);
+  $('#btnEditDx').addEventListener('click',openDxEdit);
+  $('#dxBody').addEventListener('click',e=>{ const b=e.target.closest('[data-dx]'); if(!b)return;
+    const c=b.dataset.dx; if(dxEditing.has(c)) dxEditing.delete(c); else dxEditing.add(c); b.classList.toggle('on'); });
+  $('#dxSave').addEventListener('click',()=>{ state.profile.dx=[...dxEditing]; saveNow(); renderProfile();
+    $('#ovlDx').classList.remove('show'); toast('Диагнозы обновлены'); });
+  $('#dxClose').addEventListener('click',()=>$('#ovlDx').classList.remove('show'));
+
   $('#rvClose').addEventListener('click',()=>$('#ovlReviews').classList.remove('show'));
   $('#fbCancel').addEventListener('click',closeFb);
   $('#fbSend').addEventListener('click',sendFb);
@@ -2057,7 +2077,7 @@ function saveQuizResult(){
 
 /* ---------- обратная связь (mailto) ---------- */
 const FEEDBACK_EMAIL=atob('Y29ydHl5YW5nZWxAZ21haWwuY29t');
-const APP_VER='1.4';
+const APP_VER='1.5';
 let fbKind='review';
 function openFb(){
   fbKind='review';
@@ -2474,6 +2494,21 @@ async function openReviews(){
         '<div class="row-sub" style="white-space:pre-wrap">'+ESC((x.body||'').slice(0,600))+'</div></div>';
     }).join('');
   }catch(e){ $('#rvBody').innerHTML='<div class="no-entries">Не удалось загрузить</div>'; }
+}
+
+/* ---------- редактирование диагнозов ---------- */
+let dxEditing=null;
+function renderDxEdit(){
+  $('#dxBody').innerHTML=DIAGNOSES.map(d=>
+    '<button class="pick-row '+(dxEditing.has(d.code)?'on':'')+'" data-dx="'+d.code+'">'+
+      '<span class="check"><svg viewBox="0 0 12 12"><path d="M1.6 6.2 4.5 9l6-6.4"/></svg></span>'+
+      '<span style="flex:1"><span class="row-title" style="display:block">'+ESC(d.name)+'</span>'+
+      '<span class="row-sub" style="display:block">'+d.code+'</span></span></button>').join('');
+}
+function openDxEdit(){
+  dxEditing=new Set(state.profile.dx||[]);
+  renderDxEdit();
+  $('#ovlDx').classList.add('show');
 }
 
 /* ============================================================
