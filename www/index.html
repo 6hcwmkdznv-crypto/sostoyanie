@@ -804,7 +804,7 @@ h1,h2,h3,p{margin:0}
 
       <div class="eyebrow" style="padding:0 4px 6px">О приложении</div>
       <div class="list group">
-        <div class="row"><span class="row-title">Версия</span><span class="row-value">1.7</span></div>
+        <div class="row"><span class="row-title">Версия</span><span class="row-value">1.8</span></div>
         <div class="row" style="flex-direction:column;align-items:flex-start;gap:4px">
           <span class="row-title">Важно</span>
           <span class="row-sub" style="margin:0">Приложение помогает замечать свое состояние и готовить заметки для специалиста. Оно не ставит диагноз и не заменяет врача. В случае ухудшения состояния рекомендуется обратится к специалисту</span>
@@ -1177,7 +1177,7 @@ async function afterSbAuth(d, email, pass){
       // старые локальные данные были зашифрованы ключом устройства — переносим их
       if(oldRawKey){
         try{
-          const ok=await crypto.subtle.importKey('raw',unb64(oldRawKey),{name:'AES-GCM'},false,['encrypt','decrypt']);
+          const ok=await crypto.subtle.importKey('raw',unb64(oldRawKey),{name:'AES-GCM'},true,['encrypt','decrypt']);
           state=await decData(blob,ok);
         }catch(e2){ state=null; }
       }
@@ -1255,7 +1255,7 @@ async function offlineAuth(){
     const raw=localStorage.getItem('sost.key');
     if(!raw){ toast('Ключ устройства не найден'); return; }
     try{
-      key=await crypto.subtle.importKey('raw',unb64(raw),{name:'AES-GCM'},false,['encrypt','decrypt']);
+      key=await crypto.subtle.importKey('raw',unb64(raw),{name:'AES-GCM'},true,['encrypt','decrypt']);
       state=await decData(vault,key);
       if(state.onboarded)enterMain(); else startSetup();
     }catch(e){ toast('Не удалось открыть данные'); }
@@ -1934,12 +1934,22 @@ function bind(){
     if(state.set.pin){
       const r=await sheet({title:'Убрать PIN?',actions:[{label:'Убрать',style:'destructive'},{label:'Отмена',style:'cancel'}]});
       if(r.cancel)return;
-      state.set.pin=''; localStorage.removeItem('sost.pinsalt'); await saveNow(); renderSettings(); toast('PIN убран'); return;
+      state.set.pin='';
+      try{ const rawk=await crypto.subtle.exportKey('raw',key); localStorage.setItem('sost.key', b64(new Uint8Array(rawk))); }catch(e){}
+      localStorage.removeItem('sost.wrap'); localStorage.removeItem('sost.pinsalt');
+      await saveNow(); renderSettings(); toast('PIN убран'); return;
     }
     const r=await sheet({title:'Новый PIN (4 цифры)',field:{placeholder:'••••'},actions:[{label:'Сохранить'},{label:'Отмена',style:'cancel'}]});
     if(r.cancel||!r.value)return;
     if(!/^\d{4}$/.test(r.value.trim()))return toast('Нужны ровно 4 цифры');
-    state.set.pin=await pinHash(r.value.trim()); await saveNow(); renderSettings(); toast('PIN установлен');
+    const pinv=r.value.trim();
+    state.set.pin=await pinHash(pinv);
+    try{
+      const rawk=await crypto.subtle.exportKey('raw',key);
+      localStorage.setItem('sost.wrap', await pinWrap(b64(new Uint8Array(rawk)), pinv));
+      localStorage.removeItem('sost.key');
+    }catch(e){}
+    await saveNow(); renderSettings(); toast('PIN установлен');
   });
 
 
@@ -2363,7 +2373,7 @@ function saveQuizResult(){
 
 /* ---------- обратная связь (mailto) ---------- */
 const FEEDBACK_EMAIL=atob('Y29ydHl5YW5nZWxAZ21haWwuY29t');
-const APP_VER='1.7';
+const APP_VER='1.8';
 let fbKind='review';
 function openFb(){
   fbKind='review';
@@ -2706,8 +2716,18 @@ function exportCsv(){
 }
 
 /* ---------- PIN ---------- */
-async function pinHash(pin){ return await sha256b64('pin:'+pin); }
-async function pinHash(pin){ return await sha256b64('pin:'+pin); }
+function pinSalt(){
+  let sl=localStorage.getItem('sost.pinsalt');
+  if(!sl){ const r=crypto.getRandomValues(new Uint8Array(16)); sl=b64(r); localStorage.setItem('sost.pinsalt',sl); }
+  return sl;
+}
+async function pinHash(pin){
+  const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(pinSalt()),iterations:60000,hash:'SHA-256'},base,256);
+  return b64(new Uint8Array(bits));
+}
+
+
 function pinLockLeft(){
   const t=+(localStorage.getItem('sost.pinLock')||0);
   const left=Math.ceil((t-Date.now())/1000);
@@ -2719,7 +2739,7 @@ function showPinGate(){
   if(sessionStorage.getItem('pinOk'))return;
   if(document.getElementById('pinGate'))return;
   const ov=document.createElement('div'); ov.className='ovl show'; ov.id='pinGate';
-  ov.innerHTML='<div class="ovl-body" style="justify-content:center;align-items:center;text-align:center">'+
+  ov.innerHTML='<div class="ovl-body" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">'+
     '<div class="q-text" style="padding:0 0 14px">Введите PIN</div>'+
     '<div class="field" style="width:200px"><input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" style="text-align:center;letter-spacing:8px;font-size:22px"></div>'+
     '<div class="footnote" id="pinHint" style="margin-top:10px;min-height:16px"></div>'+
@@ -2918,6 +2938,55 @@ function checkReminders(){
 }
 setInterval(checkReminders,20000);
 
+/* ---------- ключ, обёрнутый PIN-ом (в localStorage не лежит) ---------- */
+async function pinWrap(rawKeyB64, pin){
+  const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);
+  const wk=await crypto.subtle.deriveKey({name:'PBKDF2',salt:unb64(pinSalt()),iterations:60000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},wk,unb64(rawKeyB64));
+  return JSON.stringify({iv:b64(iv),d:b64(new Uint8Array(ct))});
+}
+async function pinUnwrap(wrapJson, pin){
+  const w=JSON.parse(wrapJson);
+  const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);
+  const wk=await crypto.subtle.deriveKey({name:'PBKDF2',salt:unb64(pinSalt()),iterations:60000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(w.iv)},wk,unb64(w.d));
+  return b64(new Uint8Array(pt));
+}
+function askPinForUnlock(){
+  return new Promise(res=>{
+    const ov=document.createElement('div'); ov.className='ovl show'; ov.id='pinUnlock';
+    ov.innerHTML='<div class="ovl-body" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">'+
+      '<div class="q-text" style="padding:0 0 14px">Введите PIN</div>'+
+      '<div class="field" style="width:200px"><input id="pinUInput" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" style="text-align:center;letter-spacing:8px;font-size:22px"></div>'+
+      '<div class="footnote" id="pinUHint" style="margin-top:10px;min-height:16px"></div>'+
+      '<button class="btn btn-primary" id="pinUGo" style="width:200px;margin-top:12px">ОК</button></div>';
+    document.body.appendChild(ov);
+    const hint=$('#pinUHint');
+    const go=async()=>{
+      const left=pinLockLeft();
+      if(left>0){ hint.textContent='Подожди '+left+' с'; return; }
+      const v=$('#pinUInput').value.trim();
+      if(v.length!==4){ hint.textContent='Нужны 4 цифры'; return; }
+      try{
+        const raw=await pinUnwrap(localStorage.getItem('sost.wrap'), v);
+        key=await crypto.subtle.importKey('raw',unb64(raw),{name:'AES-GCM'},true,['encrypt','decrypt']);
+        sessionStorage.setItem('pinOk','1');
+        localStorage.removeItem('sost.pinTries'); localStorage.removeItem('sost.pinLock');
+        ov.remove(); res(true);
+      }catch(e){
+        const n=(+(localStorage.getItem('sost.pinTries')||0))+1;
+        localStorage.setItem('sost.pinTries',String(n));
+        $('#pinUInput').value='';
+        if(n>=5){ localStorage.setItem('sost.pinLock',String(Date.now()+30000)); localStorage.removeItem('sost.pinTries'); }
+        hint.textContent='Неверный PIN';
+      }
+    };
+    $('#pinUGo').addEventListener('click',go);
+    $('#pinUInput').addEventListener('keydown',e=>{ if(e.key==='Enter')go(); });
+  });
+}
+
 /* ============================================================
    BOOT
    ============================================================ */
@@ -2928,14 +2997,20 @@ async function boot(){
   // 0) пришли по ссылке подтверждения почты → сохраняем сессию
   const fromLink=await handleAuthHash();
 
+  // 0.5) ключ хранится зашифрованным PIN-ом → спросить PIN
+  if(HAS_CRYPTO && localStorage.getItem('sost.wrap') && !key){
+    const ok=await askPinForUnlock();
+    if(!ok){ showScreen('scr-welcome'); return; }
+  }
+
   // 1) активная Supabase-сессия → автовход
   const sess=sbSession();
   if(sess&&sess.access_token&&HAS_CRYPTO){
     const raw=localStorage.getItem('sost.key');
     const blob=localStorage.getItem('sost.vault');
-    if(raw&&blob){
+    if((key||raw)&&blob){
       try{
-        key=await crypto.subtle.importKey('raw',unb64(raw),{name:'AES-GCM'},false,['encrypt','decrypt']);
+        if(!key) key=await crypto.subtle.importKey('raw',unb64(raw),{name:'AES-GCM'},true,['encrypt','decrypt']);
         state=await decData(blob,key);
         if(state.onboarded){ enterMain(); scheduleSync(); return; }
         startSetup(); return;
@@ -2948,9 +3023,9 @@ async function boot(){
   const lvault=localStorage.getItem('sost.vault');
   if(meta&&meta.provider!=='supabase'&&lvault&&HAS_CRYPTO){
     const raw=localStorage.getItem('sost.key');
-    if(raw){
+    if(key||raw){
       try{
-        key=await crypto.subtle.importKey('raw',unb64(raw),{name:'AES-GCM'},false,['encrypt','decrypt']);
+        if(!key) key=await crypto.subtle.importKey('raw',unb64(raw),{name:'AES-GCM'},true,['encrypt','decrypt']);
         state=await decData(lvault,key);
         if(state.onboarded){ enterMain(); return; }
         startSetup(); return;
