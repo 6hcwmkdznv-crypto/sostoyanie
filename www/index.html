@@ -403,6 +403,10 @@ h1,h2,h3,p{margin:0}
 .timeinp{background:none;border:0;font-size:17px;color:var(--accent);text-align:right;padding:0;letter-spacing:-.41px}
 .selinp{background:none;border:0;font-size:17px;color:var(--accent);text-align:right;padding:0;-webkit-appearance:none;appearance:none;letter-spacing:-.41px;max-width:190px}
 
+
+.wl-lang{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:16px;display:flex;gap:2px;background:var(--fill);border-radius:12px;padding:2px;z-index:8}
+.wl-lang button{padding:5px 11px;border-radius:10px;font-size:13px;font-weight:600;color:var(--label2);letter-spacing:.3px}
+.wl-lang button.on{background:var(--card);color:var(--label)}
 </style>
 </head>
 <body>
@@ -416,6 +420,10 @@ h1,h2,h3,p{margin:0}
 
 <!-- ================= WELCOME ================= -->
 <div class="screen" id="scr-welcome">
+  <div class="wl-lang" id="wlLang">
+    <button data-l="ru" class="on">RU</button>
+    <button data-l="en">EN</button>
+  </div>
   <div class="screen-scroll" style="display:flex;flex-direction:column;justify-content:center;padding-top:calc(env(safe-area-inset-top,0px) + 40px)">
     <div class="ob-logo">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -813,7 +821,7 @@ h1,h2,h3,p{margin:0}
 
       <div class="eyebrow" style="padding:0 4px 6px">О приложении</div>
       <div class="list group">
-        <div class="row"><span class="row-title">Версия</span><span class="row-value">1.9</span></div>
+        <div class="row"><span class="row-title">Версия</span><span class="row-value">1.9.1</span></div>
         <div class="row" style="flex-direction:column;align-items:flex-start;gap:4px">
           <span class="row-title">Важно</span>
           <span class="row-sub" style="margin:0">Приложение помогает замечать свое состояние и готовить заметки для специалиста. Оно не ставит диагноз и не заменяет врача. В случае ухудшения состояния рекомендуется обратится к специалисту</span>
@@ -2056,6 +2064,17 @@ function bind(){
   window.addEventListener('focus',()=>{ unhideSensitive(); });
 
   $('#setPinTimeout').addEventListener('change',e=>{ state.set.pinTimeout=+e.target.value; save(); toast(e.target.value==='0'?'Автоблокировка выключена':'Автоблокировка: '+e.target.selectedOptions[0].textContent); });
+
+  document.querySelectorAll('#wlLang button').forEach(b=>b.addEventListener('click',()=>{
+    const l=b.dataset.l;
+    try{ localStorage.setItem('sost.lang', l); }catch(e){}
+    if(state&&state.set) state.set.lang=l;
+    location.reload();
+  }));
+  (function(){
+    const cur=lang();
+    document.querySelectorAll('#wlLang button').forEach(b=>b.classList.toggle('on', b.dataset.l===cur));
+  })();
   /* v1.1: обратная связь */
   $('#setFeedback').addEventListener('click',openFb);
   $('#setReviews').addEventListener('click',openReviews);
@@ -2430,7 +2449,7 @@ function saveQuizResult(){
 
 /* ---------- обратная связь (mailto) ---------- */
 const FEEDBACK_EMAIL=atob('Y29ydHl5YW5nZWxAZ21haWwuY29t');
-const APP_VER='1.9';
+const APP_VER='1.9.1';
 let fbKind='review';
 function openFb(){
   fbKind='review';
