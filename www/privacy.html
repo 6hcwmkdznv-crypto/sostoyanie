@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Политика конфиденциальности — Состояние</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:#F2F2F7;color:#000;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;font-size:16px;line-height:1.5}
+@media (prefers-color-scheme: dark){body{background:#000;color:#fff}}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:30px;line-height:1.15;letter-spacing:.3px;margin:0 0 6px}
+.sub{color:rgba(60,60,67,.6);font-size:14px;margin-bottom:26px}
+h2{font-size:19px;margin:26px 0 8px;letter-spacing:.2px}
+p,li{font-size:15.5px;color:inherit;margin:0 0 10px}
+ul{padding-left:20px;margin:0 0 10px}
+a{color:#007AFF}
+.note{background:rgba(255,149,0,.14);border-radius:16px;padding:12px 14px;font-size:14px}
+footer{margin-top:34px;font-size:13px;color:rgba(60,60,67,.6)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Политика конфиденциальности</h1>
+  <div class="sub">Приложение «Состояние» (sosto.app) · обновлено 29 декабря 2026</div>
+
+  <h2>Коротко</h2>
+  <p>Приложение «Состояние» — дневник симптомов и самонаблюдения. Мы <b>не продаём и не передаём</b> ваши данные третьим лицам. Записи хранятся на вашем устройстве в зашифрованном виде. Если вы включили синхронизацию (вход по почте), на сервер уходит <b>только шифротекст</b> — расшифровать его не может ни разработчик, ни сервер.</p>
+
+  <h2>Какие данные обрабатываются</h2>
+  <ul>
+    <li><b>На устройстве:</b> имя профиля, фото (если добавлено), выбранные состояния, симптомы, оценки за день, заметки, события, лекарства, результаты опросников, настройки. Всё это зашифровано (AES-256-GCM) ключом, который выводится из вашего пароля/PIN и не покидает устройство.</li>
+    <li><b>При входе по почте (по желанию):</b> адрес электронной почты (для входа и синхронизации) и зашифрованная копия дневника. Почта хранится на сервере Supabase (шифрование — в стандартном для Supabase виде, доступ по аутентификации).</li>
+    <li><b>При отправке отзыва:</b> текст отзыва и (при желании) почта, указанная вами в письме.</li>
+    <li><b>Мы не собираем</b> аналитику, рекламные идентификаторы, геолокацию, адресную книгу и не ставим рекламу.</li>
+  </ul>
+
+  <h2>Кто может получить доступ</h2>
+  <p>Никто, кроме вас. Расшифровать записи может только тот, у кого есть ваш пароль (или PIN). Администрация приложения не имеет доступа к содержимому дневника: на сервере лежит только шифротекст. Если вы потеряете пароль, восстановить записи невозможно — пожалуйста, храните резервную копию.</p>
+
+  <h2>Где хранятся данные</h2>
+  <p>На вашем устройстве (браузер/приложение) — до удаления приложения или очистки данных. При синхронизации — на серверах Supabase (облачная БД, ЕС/США) в виде зашифрованной строки, привязанной к вашей учётной записи.</p>
+
+  <h2>Ваши права</h2>
+  <ul>
+    <li>Посмотреть, изменить и выгрузить свои данные: «Настройки → Данные» (PDF, JSON, CSV, резервная копия).</li>
+    <li>Удалить все данные: «Настройки → Удалить все данные».</li>
+    <li>Удалить учётную запись вместе с облачной копией: «Настройки → Удалить аккаунт».</li>
+    <li>Отозвать синхронизацию: «Настройки → Выйти из аккаунта».</li>
+  </ul>
+
+  <h2>Дети</h2>
+  <p>Приложение не предназначено для детей младше 12 лет. Если вы несовершеннолетний, пользуйтесь приложением с согласия родителя или опекуна.</p>
+
+  <h2>Медицинская оговорка</h2>
+  <div class="note">Приложение помогает замечать свое состояние и готовить заметки для специалиста. Оно не ставит диагноз и не заменяет врача. В случае ухудшения состояния рекомендуется обратится к специалисту. При угрозе жизни — звоните 112 (или в экстренные службы вашей страны).</div>
+
+  <h2>Изменения</h2>
+  <p>Мы можем обновлять эту политику. Существенные изменения будут отражены в приложении и на этой странице.</p>
+
+  <h2>Контакты</h2>
+  <p>По вопросам: <a href="mailto:support@sosto.app">support@sosto.app</a></p>
+
+  <h2 style="margin-top:34px">Privacy Policy (English, summary)</h2>
+  <p><b>Сост. / Sostoyanie</b> is a symptom diary. Your data stays on your device, encrypted (AES-256-GCM) with a key derived from your password/PIN. If you enable email sync, only the ciphertext is stored on Supabase servers — neither the developer nor the server can read it. We do not collect analytics or ads, and we never sell your data. You can export or delete everything at any time in Settings. This app is not a medical device and does not diagnose or replace a doctor. Contact: <a href="mailto:support@sosto.app">support@sosto.app</a>.</p>
+
+  <footer>© 2026 Состояние · <a href="terms.html">Условия использования</a></footer>
+</div>
+</body>
+</html>
