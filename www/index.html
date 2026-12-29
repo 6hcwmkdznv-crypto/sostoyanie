@@ -762,12 +762,21 @@ h1,h2,h3,p{margin:0}
         </button>
         <button class="row" id="setJson" style="width:100%;text-align:left">
           <span class="ic" style="background:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 18.5h14"/></svg></span>
-          <span class="row-title" style="flex:1">Экспорт архива (JSON)</span>
+          <span class="row-title" style="flex:1">Экспорт архива (JSON)<span class="row-sub" style="display:block">профиль и записи по дням · читается без пароля</span></span>
           <svg class="row-chevron" viewBox="0 0 8 13"><path d="M1.5 1.5 7 6.5l-5.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
+        <button class="row" id="setBackup" style="width:100%;text-align:left">
+          <span class="ic ic-neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.5v5.7c0 4.4 3 7.8 7 9.3 4-1.5 7-4.9 7-9.3V6.5z"/><path d="m9 12 2.2 2.2L15 10.4"/></svg></span>
+          <span class="row-title" style="flex:1">Резервная копия (полная)<span class="row-sub" style="display:block">всё: лекарства, приёмы, события, опросники</span></span>
+        </button>
+        <button class="row" id="setRestore" style="width:100%;text-align:left">
+          <span class="ic ic-neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5"/><path d="m8 9 4-4 4 4"/><path d="M5 18.5h14"/></svg></span>
+          <span class="row-title" style="flex:1">Восстановить из копии</span>
+        </button>
+        <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none">
         <button class="row" id="setCsv" style="width:100%;text-align:left">
           <span class="ic ic-neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10v17H7z"/><path d="M10 8h4M10 12h4M10 16h4"/></svg></span>
-          <span class="row-title" style="flex:1">Экспорт CSV</span>
+          <span class="row-title" style="flex:1">Экспорт CSV<span class="row-sub" style="display:block">таблица, читается без пароля</span></span>
         </button>
         <button class="row" id="setLocalExport" style="width:100%;text-align:left">
           <span class="ic ic-neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="3.5" width="11" height="17" rx="2.2"/><path d="M10.5 18h3"/></svg></span>
@@ -804,7 +813,7 @@ h1,h2,h3,p{margin:0}
 
       <div class="eyebrow" style="padding:0 4px 6px">О приложении</div>
       <div class="list group">
-        <div class="row"><span class="row-title">Версия</span><span class="row-value">1.8</span></div>
+        <div class="row"><span class="row-title">Версия</span><span class="row-value">1.9</span></div>
         <div class="row" style="flex-direction:column;align-items:flex-start;gap:4px">
           <span class="row-title">Важно</span>
           <span class="row-sub" style="margin:0">Приложение помогает замечать свое состояние и готовить заметки для специалиста. Оно не ставит диагноз и не заменяет врача. В случае ухудшения состояния рекомендуется обратится к специалисту</span>
@@ -1114,6 +1123,7 @@ function enterMain(){
   $('#main').classList.add('active');
   showPage('home');
   checkPinOnEnter();
+  try{ if(localStorage.getItem('sost.demoBackup')) showDemoBanner(); }catch(e){}
 }
 
 /* ============================================================
@@ -1222,6 +1232,7 @@ async function supaSignUp(){
 /* ---------- синхронизация ---------- */
 let syncTimer=null, syncing=false;
 function scheduleSync(){ clearTimeout(syncTimer); syncTimer=setTimeout(()=>{ syncPush(false); },1400); }
+let conflictAsked=false;
 async function syncPush(manual){
   const s=sbSession();
   if(!s||!s.access_token){ if(manual) toast('Войдите в аккаунт'); return; }
@@ -1231,6 +1242,24 @@ async function syncPush(manual){
     const token=await sbEnsureToken();
     const blob=localStorage.getItem('sost.vault');
     if(!blob){ syncing=false; return; }
+    let serverUpdated=0, serverVault=null;
+    try{
+      const g=await fetch(SB_URL+'/auth/v1/user',{headers:{'apikey':SB_KEY,'Authorization':'Bearer '+token}});
+      if(g.ok){ const u=await g.json(); const md=(u&&u.user_metadata)||{}; serverVault=md.vault||null; serverUpdated=md.updated?Date.parse(md.updated):0; }
+    }catch(e){}
+    const localUpdated=Number(localStorage.getItem('sost.updated')||0);
+    if(serverUpdated>localUpdated+3000 && serverVault && !conflictAsked){
+      conflictAsked=true;
+      const r=await sheet({title:'В облаке более свежая копия',message:'На другом устройстве записи новее. Загрузить облачную копию сюда? Твоя останется в резервном слоте.',actions:[{label:'Загрузить облачную'},{label:'Оставить мою',style:'cancel'}]});
+      if(!r.cancel){
+        try{ localStorage.setItem('sost.vault.mine', blob); }catch(e){}
+        localStorage.setItem('sost.vault', serverVault);
+        localStorage.setItem('sost.updated', String(serverUpdated));
+        syncing=false;
+        location.reload();
+        return;
+      }
+    }
     const r=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',
       headers:{'apikey':SB_KEY,'Authorization':'Bearer '+token,'Content-Type':'application/json'},
       body:JSON.stringify({data:{vault:blob, updated:new Date().toISOString()}})});
@@ -1374,8 +1403,11 @@ function rangeDates(range){
   if(range==='all'){
     const keys=Object.keys(state.entries).sort();
     let start=keys.length?new Date(keys[0]+'T00:00:00'):addDays(t,-6);
+    const total=Math.round((t-start)/86400000)+1;
+    const step=Math.max(1,Math.ceil(total/366));
     const out=[]; let d=new Date(start);
-    while(d<=t && out.length<400){ out.push(new Date(d)); d=addDays(d,1); }
+    while(d<=t){ out.push(new Date(d)); d=addDays(d,step); }
+    if(out.length && keyOf(out[out.length-1])!==keyOf(t)) out.push(new Date(t));
     return out;
   }
   const n=+range, out=[];
@@ -1653,8 +1685,11 @@ function buildReport(){
   else t+='Отмеченные состояния: не выбраны';
   t+='</p></div>';
 
-  t+='<div class="rep-sec"><h3>Динамика: '+ESC(syms.find(s=>s.id===ui.sym)?syms.find(s=>s.id===ui.sym).label:'—')+'</h3>';
-  t+='<div style="width:100%">'+buildChart(dates,ui.sym)+'</div></div>';
+  let repSym=ui.sym;
+  if(!repSym||(repSym!=='__all'&&repSym!=='__avg'&&!syms.some(s=>s.id===repSym))) repSym=pickDefaultSym(dates)||(syms[0]&&syms[0].id);
+  const repTitle=repSym==='__all'?'Все симптомы':repSym==='__avg'?'Средний балл по всем симптомам':((syms.find(s=>s.id===repSym)||{}).label||'—');
+  t+='<div class="rep-sec"><h3>Динамика: '+ESC(repTitle)+'</h3>';
+  t+='<div style="width:100%">'+(repSym==='__all'?buildChartAll(dates,syms):repSym==='__avg'?buildChartAvg(dates):buildChart(dates,repSym))+'</div></div>';
 
   t+='<div class="rep-sec"><h3>Оценки за последние '+last.length+' '+plural(last.length,['день','дня','дней'])+'</h3>';
   if(last.length&&syms.length){
@@ -1788,6 +1823,7 @@ function bind(){
   });
   $('#btnPdf').addEventListener('click',exportPdf);
   $('#profExport').addEventListener('click',exportPdf);
+  const sp=$('#setPdf'); if(sp) sp.addEventListener('click',exportPdf);
 
   /* settings */
   $('#setRemind').addEventListener('click',async e=>{
@@ -1825,17 +1861,18 @@ function bind(){
   $('#setDemo').addEventListener('click',async()=>{
     const syms=state.profile.syms;
     if(!syms.length){ toast('Сначала добавьте симптомы'); return; }
+    if(localStorage.getItem('sost.demoBackup')){ toast('Пример уже открыт'); return; }
+    localStorage.setItem('sost.demoBackup', JSON.stringify(state.entries));
     for(let i=13;i>=0;i--){
       const d=addDays(new Date(),-i), k=keyOf(d);
-      if(state.entries[k]&&Object.keys(state.entries[k].s||{}).length)continue;
       const base=Math.max(0,Math.min(4,Math.round(2.2-(13-i)*0.09+Math.random()*1.4-0.7)));
-      const s={};
-      syms.forEach((sy,j)=>{ s[sy.id]=Math.max(0,Math.min(4,base+(j%3===0?1:0)-(j%4===1?1:0)+Math.round(Math.random()*0.9-0.45))); });
-      state.entries[k]={s,note:i===5?'Плохо спала, тревожное утро':i===11?'Спокойный день, много было сил':'',t:Date.now()};
+      const sc={};
+      syms.forEach((sy,j)=>{ sc[sy.id]=Math.max(0,Math.min(4,base+(j%3===0?1:0)-(j%4===1?1:0)+Math.round(Math.random()*0.9-0.45))); });
+      state.entries[k]={s:sc,note:i===5?'Плохо спала, тревожное утро':i===11?'Спокойный день, много было сил':'',t:Date.now()};
     }
     await saveNow();
-    toast('Добавлены примеры за 14 дней');
-    renderHome(); renderProfile();
+    toast('Пример за 14 дней открыт');
+    showDemoBanner(); renderHome(); renderProfile();
   });
   $('#setWipe').addEventListener('click',async()=>{
     const s0=sbSession();
@@ -1930,6 +1967,26 @@ function bind(){
     location.reload();
   });
   $('#setCsv').addEventListener('click',exportCsv);
+  $('#setBackup').addEventListener('click',()=>{
+    const payload={format:'sostoyanie-backup',version:2,exported:new Date().toISOString(),state};
+    download('sostoyanie-backup.json', JSON.stringify(payload,null,2));
+    toast('Копия сохранена');
+  });
+  $('#setRestore').addEventListener('click',()=>$('#backupFileInput').click());
+  $('#backupFileInput').addEventListener('change',e=>{
+    const f=e.target.files[0]; if(!f)return;
+    const rd=new FileReader();
+    rd.onload=async()=>{
+      try{
+        const d=JSON.parse(rd.result);
+        if(!d||d.format!=='sostoyanie-backup'||!d.state) throw new Error('bad');
+        state=Object.assign(newState(), d.state);
+        await saveNow(); location.reload();
+      }catch(err){ toast('Не похоже на резервную копию'); }
+    };
+    rd.readAsText(f);
+  });
+
   $('#setPin').addEventListener('click',async()=>{
     if(state.set.pin){
       const r=await sheet({title:'Убрать PIN?',actions:[{label:'Убрать',style:'destructive'},{label:'Отмена',style:'cancel'}]});
@@ -2177,7 +2234,7 @@ let medEditing=null;
 const medNotified={};
 
 function renderMeds(){
-  const list=state.meds||[], t=todayKey(), log=state.medLog[t]||{};
+  const list=state.meds||[], t=curDay(), log=state.medLog[t]||{};
   if(!list.length){
     $('#medsList').innerHTML='<div class="no-entries" style="padding:22px 16px">Лекарства не добавлены</div>';
     $('#medsHint').style.display='none';
@@ -2195,7 +2252,7 @@ function renderMeds(){
   }).join('');
 }
 function toggleMed(id){
-  const t=todayKey();
+  const t=curDay();
   if(!state.medLog[t])state.medLog[t]={};
   if(state.medLog[t][id]) delete state.medLog[t][id];
   else state.medLog[t][id]=nowHM();
@@ -2254,11 +2311,11 @@ const QUIZZES={
  mood:{title:'Настроение',sub:'6 вопросов · последние 2 недели',note:'Адаптация PHQ-9',
   opts:['Совсем нет','Несколько дней','Больше половины дней','Почти каждый день'],
   q:['Мало интереса или удовольствия от дел','Подавленное, тоскливое настроение','Трудно заснуть, прерывистый сон или наоборот слишком много сна','Чувство усталости или упадок сил','Плохое мнение о себе, чувство что вы подводите близких','Трудно сосредоточиться на чтении, учёбе или разговоре'],
-  bands:[[3,'Минимальные признаки'],[7,'Лёгкие'],[11,'Умеренные'],[15,'Умеренно тяжёлые'],[18,'Тяжёлые']]},
+  bands:[[3,'Минимум'],[7,'Слабо'],[11,'Умеренно'],[15,'Заметно'],[18,'Сильно']]},
  gad:{title:'Тревога',sub:'5 вопросов · последние 2 недели',note:'Адаптация GAD-7',
   opts:['Совсем нет','Несколько дней','Больше половины дней','Почти каждый день'],
   q:['Чувство нервозности, тревоги или взвинченности','Невозможность остановить или контролировать беспокойство','Слишком сильное беспокойство по разным поводам','Трудности с расслаблением','Страх что может случиться что-то ужасное'],
-  bands:[[2,'Минимальные признаки'],[5,'Лёгкие'],[9,'Умеренные'],[15,'Тяжёлые']]},
+  bands:[[2,'Минимум'],[5,'Слабо'],[9,'Умеренно'],[15,'Сильно']]},
  mdq:{title:'Настроение: подъёмы',sub:'5 вопросов',note:'Адаптация скрининга MDQ',
   opts:['Нет','Да'],
   q:['Были периоды когда голова работала особенно быстро','Почти не нужно было сна — и было много сил','Начиналось сразу много дел','Была особенно высокая уверенность в себе','Тратилось больше денег чем обычно'],
@@ -2290,7 +2347,7 @@ const QUIZZES={
  isi:{title:'Сон',sub:'5 вопросов · последние 2 недели',note:'Адаптация ISI',
   opts:['Нет','Небольшие','Заметные','Сильные','Очень сильные'],
   q:['Трудно заснуть','Трудно не просыпаться ночью','Трудно не просыпаться слишком рано','Неудовлетворённость сном','Сон мешает днём'],
-  bands:[[5,'Нет проблем'],[10,'Субклиническая'],[15,'Умеренная'],[20,'Тяжёлая']]},
+  bands:[[5,'Нет проблем'],[10,'Слегка'],[15,'Умеренно'],[20,'Сильно']]},
  emot:{title:'Эмоции и отношения',sub:'4 вопроса',note:'Самонаблюдение',
   opts:['Никогда','Редко','Иногда','Часто'],
   q:['Резкие перепады настроения','Страх быть отвергнутой','Импульсивные поступки о которых потом жалею','Трудности в отношениях'],
@@ -2298,7 +2355,7 @@ const QUIZZES={
  sens:{title:'Сенсорные и социальные особенности',sub:'4 вопроса',note:'Адаптация AQ-10',
   opts:['Совсем не про меня','Скорее нет','Скорее да','Точно про меня'],
   q:['Замечаю слабые звуки которых не замечают другие','Трудно «читать между строк»','Трудно читать выражения лица','Трудно заводить друзей'],
-  bands:[[4,'Низкая'],[8,'Умеренная'],[12,'Высокая']]},
+  bands:[[4,'Низкая'],[8,'Умеренно'],[12,'Высокая']]},
  asrs:{title:'Внимание и активность',sub:'4 вопроса',note:'Адаптация ASRS',
   opts:['Никогда','Редко','Иногда','Часто','Очень часто'],
   q:['Трудно доводить до конца последние детали','Трудно упорядочивать дела','Забываю про дела и обязательства','Трудно удерживать внимание'],
@@ -2373,7 +2430,7 @@ function saveQuizResult(){
 
 /* ---------- обратная связь (mailto) ---------- */
 const FEEDBACK_EMAIL=atob('Y29ydHl5YW5nZWxAZ21haWwuY29t');
-const APP_VER='1.8';
+const APP_VER='1.9';
 let fbKind='review';
 function openFb(){
   fbKind='review';
@@ -2398,19 +2455,45 @@ function sendFb(){
 }
 
 /* ---------- перенос локального аккаунта файлом ---------- */
-function exportLocalAccount(){
+async function encryptPack(text, pw){
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(text));
+  return {app:'sostoyanie', kind:'local-account', enc:true, salt:b64(salt), iv:b64(iv), data:b64(new Uint8Array(ct))};
+}
+async function decryptPack(d, pw){
+  const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:unb64(d.salt),iterations:120000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(d.iv)},k,unb64(d.data));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function exportLocalAccount(){
   const meta=localStorage.getItem('sost.meta'), vault=localStorage.getItem('sost.vault');
   if(!meta||!vault){ toast('Локального аккаунта нет'); return; }
+  const r=await sheet({title:'Пароль для файла',message:'В файле лежит ключ шифрования. Задай пароль — файл будет зашифрован; пусто — не защищён, его прочитает любой.',field:{placeholder:'Пароль (необязательно)'},actions:[{label:'Сохранить'},{label:'Отмена',style:'cancel'}]});
+  if(r.cancel) return;
   const pack={app:'sostoyanie', kind:'local-account', meta:JSON.parse(meta), vault, updated:localStorage.getItem('sost.updated')||null, key:localStorage.getItem('sost.key')||null};
-  download('sostoyanie-local-account.json', JSON.stringify(pack), 'application/json');
-  toast('Файл сохранён');
+  const pw=(r.value||'').trim();
+  try{
+    if(pw){ download('sostoyanie-local-account.json', JSON.stringify(await encryptPack(JSON.stringify(pack), pw)), 'application/json'); }
+    else { download('sostoyanie-local-account.json', JSON.stringify(pack), 'application/json'); }
+    toast(pw?'Файл сохранён (зашифрован)':'Файл сохранён без пароля');
+  }catch(e){ toast('Не удалось сохранить'); }
 }
 function onLocalFile(e){
   const f=e.target.files&&e.target.files[0]; if(!f)return;
   const fr=new FileReader();
   fr.onload=async()=>{
     try{
-      const d=JSON.parse(fr.result);
+      let d=JSON.parse(fr.result);
+      if(d && d.enc){
+        const rr=await sheet({title:'Файл защищён паролем',field:{placeholder:'Пароль'},actions:[{label:'Открыть'},{label:'Отмена',style:'cancel'}]});
+        if(rr.cancel) return;
+        try{ d=await decryptPack(d, (rr.value||'').trim()); }
+        catch(err){ toast('Неверный пароль'); return; }
+      }
       if(d && d.kind==='local-account' && d.vault && d.meta){
         localStorage.setItem('sost.meta', JSON.stringify(d.meta));
         localStorage.setItem('sost.vault', d.vault);
@@ -2620,7 +2703,7 @@ function meanScore(k){
 }
 function renderCorr(){
   const el=$('#corrList'); if(!el)return;
-  const days=Object.keys(state.entries).filter(k=>meanScore(k));
+  const days=Object.keys(state.entries).filter(k=>meanScore(k)!==null);
   const out=[];
   if(days.length>=4){
     const withSleep=days.map(k=>({k,v:meanScore(k),h:(state.entries[k].sleepH!=null?state.entries[k].sleepH:null)})).filter(x=>x.h!=null);
@@ -2713,6 +2796,23 @@ function exportCsv(){
   const csv='\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
   download('sostoyanie.csv', csv, 'text/csv');
   toast('CSV сохранён');
+}
+
+function demoActive(){ return !!localStorage.getItem('sost.demoBackup'); }
+function showDemoBanner(){
+  if(!demoActive()||document.getElementById('demoBanner'))return;
+  const b=document.createElement('div'); b.id='demoBanner';
+  b.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:70;display:flex;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.16)';
+  b.innerHTML='<span style="flex:1;font-size:14px;line-height:1.25">Это пример за 14 дней — не твои записи</span>'+
+    '<button class="btn btn-primary" id="demoBack" style="width:auto;height:36px;padding:0 14px;font-size:15px;border-radius:12px">Вернуться</button>';
+  document.body.appendChild(b);
+  document.getElementById('demoBack').addEventListener('click',async()=>{
+    try{ const bk=localStorage.getItem('sost.demoBackup'); if(bk) state.entries=JSON.parse(bk); }catch(e){}
+    localStorage.removeItem('sost.demoBackup');
+    b.remove();
+    await saveNow(); renderHome(); renderStats();
+    toast('Это снова твой дневник');
+  });
 }
 
 /* ---------- PIN ---------- */
