@@ -1,6 +1,6 @@
 {
   "name": "sostoyanie",
-  "version": "1.9.1",
+  "version": "1.9.2",
   "private": true,
   "description": "Состояние — дневник симптомов и самонаблюдения",
   "scripts": {
