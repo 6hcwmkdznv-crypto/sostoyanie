@@ -65,6 +65,11 @@ a{color:#007AFF}
         <div style="flex:1"><div class="tname">Настроение</div><div class="tdesc">Дневник настроения на каждый день</div></div>
         <span class="chev">›</span>
       </a>
+      <a class="srow" href="#priem" style="border-top:.5px solid rgba(60,60,67,.15)">
+        <img src="icons/priem-192.png" alt="Приём">
+        <div style="flex:1"><div class="tname">Приём</div><div class="tdesc">Рабочее место врача: приёмы, пациенты, заметки</div></div>
+        <span class="chev">›</span>
+      </a>
     </div>
     <footer>© 2027 · <a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></footer>
   </div>
@@ -91,7 +96,8 @@ a{color:#007AFF}
 (function(){
   var APPS={
     sostoyanie:{repo:'6hcwmkdznv-crypto/sostoyanie', name:'Состояние', sub:'Дневник симптомов', icon:'icons/icon-192.png', site:'./'},
-    nastroenie:{repo:'6hcwmkdznv-crypto/nastroenie', name:'Настроение', sub:'Дневник настроения', icon:'icons/mood-192.png', site:'https://6hcwmkdznv-crypto.github.io/nastroenie/'}
+    nastroenie:{repo:'6hcwmkdznv-crypto/nastroenie', name:'Настроение', sub:'Дневник настроения', icon:'icons/mood-192.png', site:'https://6hcwmkdznv-crypto.github.io/nastroenie/'},
+    priem:{repo:'6hcwmkdznv-crypto/priem', name:'Приём', sub:'Рабочее место врача', icon:'icons/priem-192.png', site:'https://6hcwmkdznv-crypto.github.io/priem/'}
   };
   var curApp=null;
   function size(b){ return b>1048576 ? (Math.round(b/1048576*10)/10).toString().replace('.',',')+' МБ' : Math.round(b/1024)+' КБ'; }
