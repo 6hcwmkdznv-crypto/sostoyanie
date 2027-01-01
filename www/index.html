@@ -16,10 +16,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="Дневник симптомов и самонаблюдения. Записи хранятся на устройстве в зашифрованном виде.">
 <style>
+@font-face{font-family:'LSost Serif';src:url(fonts/Literata.ttf) format('truetype');font-weight:400 800;font-display:swap}
+@font-face{font-family:'LSost Round';src:url(fonts/Nunito.ttf) format('truetype');font-weight:400 900;font-display:swap}
+@font-face{font-family:'LSost Script';src:url(fonts/Ekaterina.ttf) format('truetype');font-display:swap}
+
 /* ---------- base ---------- */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 :root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,"Segoe UI",Roboto,sans-serif;
+  --font-title:var(--font);
   --bg:#F2F2F7; --card:#FFFFFF; --card2:#FFFFFF;
   --label:#000000; --label2:rgba(60,60,67,.60); --label3:rgba(60,60,67,.30);
   --sep:rgba(60,60,67,.20); --separator:rgba(60,60,67,.29);
@@ -27,16 +33,6 @@ html,body{margin:0;height:100%}
   --fill:rgba(118,118,128,.12); --fill2:rgba(118,118,128,.20);
   --glass:rgba(255,255,255,.62); --glassHi:rgba(255,255,255,.85);
   --nav:rgba(249,249,249,.78);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#000000; --card:#1C1C1E; --card2:#2C2C2E;
-    --label:#FFFFFF; --label2:rgba(235,235,245,.60); --label3:rgba(235,235,245,.30);
-    --sep:rgba(84,84,88,.55); --separator:rgba(84,84,88,.65);
-    --accent:#0A84FF; --fill:rgba(118,118,128,.24); --fill2:rgba(118,118,128,.36);
-    --glass:rgba(44,44,48,.72); --glassHi:rgba(255,255,255,.18);
-    --nav:rgba(22,22,24,.78);
-  }
 }
 :root[data-theme="dark"]{
     --bg:#000000; --card:#1C1C1E; --card2:#2C2C2E;
@@ -46,9 +42,62 @@ html,body{margin:0;height:100%}
     --glass:rgba(44,44,48,.72); --glassHi:rgba(255,255,255,.18);
     --nav:rgba(22,22,24,.78);
   }
+:root[data-theme="amoled"]{
+    --bg:#000000; --card:#0B0B0C; --card2:#141416;
+    --label:#E8E8EA; --label2:rgba(232,232,234,.55); --label3:rgba(232,232,234,.28);
+    --sep:rgba(255,255,255,.10); --separator:rgba(255,255,255,.14);
+    --accent:#5E9BFF; --green:#3FA85A; --orange:#D98A2B; --teal:#2E9BB0; --red:#E5484D; --pink:#E05A7A;
+    --fill:rgba(120,120,128,.18); --fill2:rgba(120,120,128,.28);
+    --glass:rgba(11,11,12,.80); --glassHi:rgba(255,255,255,.12);
+    --nav:rgba(6,6,7,.82);
+  }
+:root[data-theme="paper"]{
+    --bg:#F4EDE0; --card:#FFF9EF; --card2:#FBF3E4;
+    --label:#3A2E22; --label2:rgba(58,46,34,.60); --label3:rgba(58,46,34,.30);
+    --sep:rgba(58,46,34,.16); --separator:rgba(58,46,34,.24);
+    --accent:#A5622A; --green:#5E8C5A; --orange:#C1762B; --teal:#3E8794; --red:#B3402F; --pink:#B24C6A;
+    --fill:rgba(165,98,42,.10); --fill2:rgba(165,98,42,.18);
+    --glass:rgba(255,249,239,.72); --glassHi:rgba(255,255,255,.75);
+    --nav:rgba(250,243,231,.82);
+    --font:'LSost Serif', Georgia, 'Times New Roman', serif;
+    --font-title:'LSost Serif', Georgia, serif;
+  }
+:root[data-theme="calm"]{
+    --bg:#E6ECE8; --card:#F3F8F5; --card2:#EAF1ED;
+    --label:#3F4B45; --label2:rgba(63,75,69,.60); --label3:rgba(63,75,69,.30);
+    --sep:rgba(63,75,69,.14); --separator:rgba(63,75,69,.22);
+    --accent:#6F9A86; --green:#6C9A7F; --orange:#B58B5A; --teal:#5E9296; --red:#B36A62; --pink:#AB7285;
+    --fill:rgba(111,154,134,.12); --fill2:rgba(111,154,134,.20);
+    --glass:rgba(243,248,245,.72); --glassHi:rgba(255,255,255,.65);
+    --nav:rgba(240,245,242,.82);
+    --font:'LSost Round', -apple-system, Arial, sans-serif;
+    --font-title:'LSost Round', -apple-system, Arial, sans-serif;
+  }
+:root[data-theme="script"]{
+    --bg:#F6F0E4; --card:#FFFBF2; --card2:#F8F0E1;
+    --label:#2A2622; --label2:rgba(42,38,34,.60); --label3:rgba(42,38,34,.30);
+    --sep:rgba(42,38,34,.14); --separator:rgba(42,38,34,.22);
+    --accent:#2E4A6B; --green:#4F7A58; --orange:#A9713A; --teal:#346E7E; --red:#A14334; --pink:#9C4F6A;
+    --fill:rgba(46,74,107,.09); --fill2:rgba(46,74,107,.16);
+    --glass:rgba(255,251,242,.72); --glassHi:rgba(255,255,255,.75);
+    --nav:rgba(250,244,232,.84);
+    --font:'LSost Serif', Georgia, serif;
+    --font-title:'LSost Script', 'LSost Serif', cursive;
+  }
+:root[data-theme="contrast"]{
+    --bg:#FFFFFF; --card:#FFFFFF; --card2:#FFFFFF;
+    --label:#000000; --label2:#000000; --label3:#000000;
+    --sep:#000000; --separator:#000000;
+    --accent:#0040C0; --green:#006400; --orange:#8A4B00; --teal:#00566B; --red:#B00000; --pink:#A01050;
+    --fill:#EFEFEF; --fill2:#E0E0E0;
+    --glass:rgba(255,255,255,.95); --glassHi:rgba(255,255,255,.98);
+    --nav:rgba(255,255,255,.96);
+  }
+:root[data-theme="contrast"] body{font-weight:500; letter-spacing:0}
+:root[data-theme="contrast"] .large-title{font-size:36px}
 html{-webkit-text-size-adjust:100%}
 body{
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,"Segoe UI",Roboto,sans-serif;
+  font-family:var(--font);
   font-size:17px; line-height:1.3; color:var(--label); background:var(--bg);
   letter-spacing:-.41px; -webkit-font-smoothing:antialiased; overflow:hidden;
   height:100dvh;
@@ -66,7 +115,7 @@ h1,h2,h3,p{margin:0}
 }
 
 /* ---------- typography ---------- */
-.large-title{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",sans-serif;font-size:34px;line-height:1.12;font-weight:700;letter-spacing:.37px}
+.large-title{font-family:var(--font-title);font-size:34px;line-height:1.12;font-weight:700;letter-spacing:.37px}
 .title2{font-size:22px;line-height:1.18;font-weight:700;letter-spacing:.35px}
 .title3{font-size:20px;line-height:1.2;font-weight:600;letter-spacing:.38px}
 .headline{font-size:17px;font-weight:600;letter-spacing:-.41px}
@@ -407,6 +456,10 @@ h1,h2,h3,p{margin:0}
 .wl-lang{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:16px;display:flex;gap:2px;background:var(--fill);border-radius:12px;padding:2px;z-index:8}
 .wl-lang button{padding:5px 11px;border-radius:10px;font-size:13px;font-weight:600;color:var(--label2);letter-spacing:.3px}
 .wl-lang button.on{background:var(--card);color:var(--label)}
+
+.thprev{width:36px;height:36px;border-radius:11px;display:flex;gap:2px;align-items:flex-end;padding:4px;flex:none}
+.thprev i{flex:1;height:10px;border-radius:3px;display:block}
+.nclear{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--fill2);color:var(--label2);font-size:13px;display:none;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -439,6 +492,7 @@ h1,h2,h3,p{margin:0}
     <div class="field"><input id="authEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Почта"></div>
     <div class="field"><input id="authPass" type="password" autocomplete="current-password" placeholder="Пароль, от 6 символов"></div>
     <button class="btn btn-ghost" id="btnSignIn">Войти</button>
+    <button class="btn btn-plain" id="btnForgot" style="height:34px;font-size:15px;color:var(--label2)">Забыли пароль?</button>
     <button class="btn btn-ghost" id="btnSignUp">Создать аккаунт</button>
     <button class="btn btn-plain" id="btnOffline" style="display:none;height:34px;font-size:15px">Войти офлайн на этом устройстве</button>
     <button class="btn btn-plain" id="btnImportLocal" style="height:34px;font-size:15px">Перенести локальный аккаунт из файла</button>
@@ -533,9 +587,10 @@ h1,h2,h3,p{margin:0}
       </div>
       <div class="group">
         <div class="field-label" style="padding-left:4px">Заметка к дню</div>
-        <div class="field"><textarea id="homeNote" placeholder="Сон, события, триггеры…"></textarea></div>
+        <div class="field" style="position:relative"><textarea id="homeNote" placeholder="Сон, события, триггеры…"></textarea><button class="nclear" id="noteClear" aria-label="Удалить заметку">✕</button></div>
       </div>
       <button class="btn btn-primary" id="btnSave">Сохранить запись</button>
+      <button class="btn btn-ghost" id="dayDelete" style="color:var(--red);margin-top:8px">Удалить записи за день</button>
       <div class="save-hint" id="saveHint">Оценки: 0 — нет, 1 — слабо, 2 — умеренно, 3 — сильно, 4 — очень сильно</div>
       <div style="height:16px"></div>
     </section>
@@ -657,28 +712,12 @@ h1,h2,h3,p{margin:0}
         </button>
       </div>
 
-      <div class="eyebrow" style="padding:0 4px 6px">Оформление</div>
       <div class="list group">
-        <div class="row" style="flex-direction:column;align-items:flex-start;gap:10px">
-          <span class="row-title">Акцентный цвет</span>
-          <div class="swatches" id="accentSwatches"></div>
-          <div style="display:flex;align-items:center;gap:12px;margin-top:2px">
-            <input type="color" id="accentCustom" value="#007AFF" style="width:46px;height:32px;border:0;background:none;padding:0;cursor:pointer">
-            <span class="row-sub" style="margin:0">Свой цвет</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="list group">
-        <div class="row" style="flex-direction:column;align-items:flex-start;gap:8px">
-          <span class="row-title">Тема</span>
-          <div class="segmented" id="themeSeg" style="width:100%">
-            <div class="thumb"></div>
-            <button data-t="auto" class="sel">Авто</button>
-            <button data-t="light">Светлая</button>
-            <button data-t="dark">Тёмная</button>
-          </div>
-        </div>
+        <button class="row" id="setAppearance" style="width:100%;text-align:left">
+          <span class="ic ic-neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.4 0 2-.9 2-1.8 0-.9-.6-1.5-.6-2.4 0-.9.7-1.6 1.7-1.6h1.3c1.7 0 3-1.2 3-3.1C19.4 6.6 16 3.5 12 3.5z"/><circle cx="8.3" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="11.8" cy="7.6" r="1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="9.4" r="1" fill="currentColor" stroke="none"/></svg></span>
+          <div style="flex:1"><div class="row-title">Оформление</div><div class="row-sub" id="appearanceSub">—</div></div>
+          <svg class="row-chevron" viewBox="0 0 8 13"><path d="M1.5 1.5 7 6.5l-5.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
       </div>
 
       <div class="list group">
@@ -823,7 +862,7 @@ h1,h2,h3,p{margin:0}
 
       <div class="eyebrow" style="padding:0 4px 6px">О приложении</div>
       <div class="list group">
-        <div class="row"><span class="row-title">Версия</span><span class="row-value">2.0.0</span></div>
+        <div class="row"><span class="row-title">Версия</span><span class="row-value">2.1.0</span></div>
         <a class="row" href="privacy.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
           <span class="row-title" style="flex:1">Политика конфиденциальности</span>
           <svg class="row-chevron" viewBox="0 0 8 13"><path d="M1.5 1.5 7 6.5l-5.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -976,6 +1015,74 @@ h1,h2,h3,p{margin:0}
     </div>
   </div>
   <div class="ovl-foot"><button class="btn btn-primary" id="pdfGo">Сформировать PDF</button></div>
+</div>
+
+
+<div class="ovl" id="ovlAppearance">
+  <div class="ovl-head">
+    <button class="ob-back" id="apClose">Назад</button>
+    <span class="ob-step">Оформление</span>
+    <span style="width:58px"></span>
+  </div>
+  <div class="ovl-body">
+    <div class="list group">
+      <button class="row" id="apTheme" style="width:100%;text-align:left">
+        <span class="row-title" style="flex:1">Тема</span><span class="row-value" id="apThemeVal">—</span>
+        <svg class="row-chevron" viewBox="0 0 8 13"><path d="M1.5 1.5 7 6.5l-5.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="row" id="apFont" style="width:100%;text-align:left">
+        <span class="row-title" style="flex:1">Шрифт</span><span class="row-value" id="apFontVal">—</span>
+        <svg class="row-chevron" viewBox="0 0 8 13"><path d="M1.5 1.5 7 6.5l-5.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="row" id="apAccent" style="width:100%;text-align:left">
+        <span class="row-title" style="flex:1">Акцент</span><span class="row-value" id="apAccentVal">—</span>
+        <svg class="row-chevron" viewBox="0 0 8 13"><path d="M1.5 1.5 7 6.5l-5.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="ovl" id="ovlTheme">
+  <div class="ovl-head">
+    <button class="ob-back" id="thClose">Назад</button>
+    <span class="ob-step">Тема</span>
+    <span style="width:58px"></span>
+  </div>
+  <div class="ovl-body"><div class="list group" id="themeList"></div></div>
+</div>
+
+<div class="ovl" id="ovlFont">
+  <div class="ovl-head">
+    <button class="ob-back" id="fnClose">Назад</button>
+    <span class="ob-step">Шрифт</span>
+    <span style="width:58px"></span>
+  </div>
+  <div class="ovl-body"><div class="list group" id="fontList"></div></div>
+</div>
+
+<div class="ovl" id="ovlAccent">
+  <div class="ovl-head">
+    <button class="ob-back" id="acClose">Назад</button>
+    <span class="ob-step">Акцент</span>
+    <span style="width:58px"></span>
+  </div>
+  <div class="ovl-body">
+    <div class="list group">
+      <button class="row" id="acAuto" style="width:100%;text-align:left">
+        <span class="row-title" style="flex:1">Как в теме</span><span class="row-sub" id="acAutoVal" style="margin:0">—</span>
+      </button>
+    </div>
+    <div class="eyebrow" style="padding:12px 4px 6px">Свой цвет</div>
+    <div class="list group">
+      <div class="row" style="flex-direction:column;align-items:flex-start;gap:10px">
+        <div class="swatches" id="accentSwatches"></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:2px">
+          <input type="color" id="accentCustom" value="#007AFF" style="width:46px;height:32px;border:0;background:none;padding:0;cursor:pointer">
+          <span class="row-sub" style="margin:0">Свой цвет</span>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="ovl" id="ovlAlert">
@@ -1132,7 +1239,7 @@ function sheet(o){
     let h='<div class="sheet">';
     if(o.title) h+='<div class="sheet-card"><div class="sheet-title">'+ESC(o.title)+'</div></div>';
     if(o.message) h+='<div class="sheet-card"><div class="sheet-title" style="padding:14px 22px;color:var(--label);text-transform:none;letter-spacing:-.2px;font-size:14px;line-height:1.4">'+ESC(o.message)+'</div></div>';
-    if(o.field) h+='<div class="sheet-card"><div class="row" style="padding:14px 16px"><input id="sheetInput" placeholder="'+ESC(o.field.placeholder||'')+'" value="'+ESC(o.field.value||'')+'" style="flex:1;border:0;outline:0;background:none;font-size:17px;letter-spacing:-.41px"></div></div>';
+    if(o.field) h+='<div class="sheet-card"><div class="row" style="padding:14px 16px"><input id="sheetInput" type="'+(o.field.type||'text')+'" placeholder="'+ESC(o.field.placeholder||'')+'" value="'+ESC(o.field.value||'')+'" style="flex:1;border:0;outline:0;background:none;font-size:17px;letter-spacing:-.41px"></div></div>';
     h+='<div class="sheet-card">';
     o.actions.forEach((a,i)=>{ h+='<button class="row '+(a.style==='destructive'?'red':a.style==='cancel'?'bold':'')+'" data-i="'+i+'">'+ESC(a.label)+'</button>'; });
     h+='</div></div>';
@@ -1163,13 +1270,15 @@ function enterMain(){
   if(state.set.quizRemind===undefined)state.set.quizRemind=false;
   if(state.set.quizDay===undefined)state.set.quizDay=0;
   if(state.set.quizTime===undefined)state.set.quizTime='12:00';
-  if(!state.set.accent)state.set.accent='#007AFF';
+  if(!state.set.accent||state.set.accent==='#007AFF')state.set.accent='auto';
+  if(state.set.font===undefined)state.set.font='auto';
   if(!state.set.theme)state.set.theme='auto';
   if(state.set.pin===undefined)state.set.pin='';
   if(state.set.pinTimeout===undefined)state.set.pinTimeout=120;
   if(!state.events)state.events=[];
   if(!state.crisis)state.crisis={contacts:[],helps:[]};
-  applyAccent(); applyTheme();
+  applyTheme();
+  if(window.matchMedia&&!window.__mmBound){ window.__mmBound=true; try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ if(((state&&state.set&&state.set.theme)||'auto')==='auto') applyTheme(); }); }catch(e){} }
   $$('.screen').forEach(s=>s.classList.remove('active'));
   $('#main').classList.add('active');
   showPage('home');
@@ -1435,12 +1544,14 @@ function renderHome(){
     setSeg(seg,v!==undefined?b:null);
   });
   $('#homeNote').value=ent?ent.note||'':'';
+  updateNoteClear();
   updateHomeHint();
   renderMeds();
   renderDaily();
   renderWarn();
   renderJournal();
 }
+function updateNoteClear(){ const b=$('#noteClear'); if(b) b.style.display=($('#homeNote').value||'').trim()?'flex':'none'; }
 function updateHomeHint(){
   const ent=state.entries[curDay()];
   const n=ent?Object.keys(ent.s||{}).length:0;
@@ -1934,6 +2045,7 @@ function download(name,text,type){
 function bind(){
   /* welcome */
   $('#btnSignIn').addEventListener('click',supaSignIn);
+  const bf=$('#btnForgot'); if(bf) bf.addEventListener('click',forgotPassword);
   $('#btnSignUp').addEventListener('click',supaSignUp);
   $('#authPass').addEventListener('keydown',e=>{ if(e.key==='Enter')supaSignIn(); });
   $('#btnOffline').addEventListener('click',offlineAuth);
@@ -2010,7 +2122,16 @@ function bind(){
     setSeg(seg,b); save(); updateHomeHint();
     renderDayStripOnly();
   });
-  $('#homeNote').addEventListener('input',e=>{ touchEntry().note=e.target.value; save(); });
+  $('#homeNote').addEventListener('input',e=>{ touchEntry().note=e.target.value; save(); updateNoteClear(); });
+  $('#noteClear').addEventListener('click',()=>{
+    if(($('#homeNote').value||'').trim() && !confirm('Удалить заметку?')) return;
+    $('#homeNote').value=''; const ent=touchEntry(); ent.note=''; save(); updateNoteClear(); toast('Заметка удалена');
+  });
+  $('#dayDelete').addEventListener('click',()=>{
+    if(!state.entries[curDay()]){ toast('За этот день записей нет'); return; }
+    if(!confirm('Удалить все записи за этот день (оценки, сон, заметку)?')) return;
+    delete state.entries[curDay()]; save(); renderHome(); toast('Записи за день удалены');
+  });
   $('#btnSave').addEventListener('click',async()=>{
     const ent=touchEntry();
     if(!Object.keys(ent.s).length&&!ent.note){ toast('Отметьте хотя бы один симптом'); return; }
@@ -2109,11 +2230,11 @@ function bind(){
   $('#localFileInput').addEventListener('change',onLocalFile);
   $('#setLocalExport').addEventListener('click',exportLocalAccount);
   $('#accentCustom').addEventListener('input',e=>{
-    state.set.accent=e.target.value; applyAccent(); save(); renderAccents();
+    state.set.accent=e.target.value; applyAccent(); save(); renderAccents(); renderAppearance();
   });
   $('#accentSwatches').addEventListener('click',e=>{
     const b=e.target.closest('.sw'); if(!b)return;
-    state.set.accent=b.dataset.c; applyAccent(); save(); renderAccents();
+    state.set.accent=b.dataset.c; applyAccent(); save(); renderAccents(); renderAppearance();
   });
 
   $('#dayPrev').addEventListener('click',()=>dayShift(-1));
@@ -2165,10 +2286,18 @@ function bind(){
     const del=e.target.closest('[data-delc]');
     if(del){ state.crisis.contacts.splice(+del.dataset.delc,1); saveNow(); renderCrisis(); }
   });
-  $('#themeSeg').addEventListener('click',e=>{
-    const b=e.target.closest('button[data-t]'); if(!b)return;
-    state.set.theme=b.dataset.t; applyTheme(); save(); setSeg($('#themeSeg'),b);
-  });
+  /* оформление: оверлеи */
+  const $ap=$('#setAppearance'); if($ap) $ap.addEventListener('click',()=>{ renderAppearance(); $('#ovlAppearance').classList.add('show'); });
+  const apc=$('#apClose'); if(apc) apc.addEventListener('click',()=>$('#ovlAppearance').classList.remove('show'));
+  const apt=$('#apTheme'); if(apt) apt.addEventListener('click',()=>{ renderThemeList(); $('#ovlTheme').classList.add('show'); });
+  const thc=$('#thClose'); if(thc) thc.addEventListener('click',()=>$('#ovlTheme').classList.remove('show'));
+  const apf=$('#apFont'); if(apf) apf.addEventListener('click',()=>{ renderFontList(); $('#ovlFont').classList.add('show'); });
+  const fnc=$('#fnClose'); if(fnc) fnc.addEventListener('click',()=>$('#ovlFont').classList.remove('show'));
+  const apa=$('#apAccent'); if(apa) apa.addEventListener('click',()=>{ renderAccents(); $('#ovlAccent').classList.add('show'); });
+  const acc=$('#acClose'); if(acc) acc.addEventListener('click',()=>$('#ovlAccent').classList.remove('show'));
+  const tl=$('#themeList'); if(tl) tl.addEventListener('click',e=>{ const b=e.target.closest('button[data-theme]'); if(!b)return; state.set.theme=b.dataset.theme; applyTheme(); save(); renderThemeList(); });
+  const fl=$('#fontList'); if(fl) fl.addEventListener('click',e=>{ const b=e.target.closest('button[data-font]'); if(!b)return; state.set.font=b.dataset.font; applyTheme(); save(); renderFontList(); });
+  const aca=$('#acAuto'); if(aca) aca.addEventListener('click',()=>{ state.set.accent='auto'; applyAccent(); save(); renderAccents(); renderAppearance(); });
   $('#langSeg').addEventListener('click',async e=>{
     const b=e.target.closest('button[data-lang]'); if(!b)return;
     if((state.set.lang||'ru')===b.dataset.lang)return;
@@ -2651,7 +2780,7 @@ function saveQuizResult(){
 
 /* ---------- обратная связь (mailto) ---------- */
 const FEEDBACK_EMAIL=atob('Y29ydHl5YW5nZWxAZ21haWwuY29t');
-const APP_VER='2.0.0';
+const APP_VER='2.1.0';
 let fbKind='review';
 function openFb(){
   fbKind='review';
@@ -2755,16 +2884,119 @@ function hsl2hex(h,s,l){
   return '#'+f(0)+f(8)+f(4);
 }
 const PALETTE=(()=>{ const out=[]; for(const h of HUES) for(const l of LIGHT) out.push(hsl2hex(h,0.85,l)); return out; })();
+const THEMES=[
+  {id:'auto', name:'Как в системе'},
+  {id:'light', name:'Светлая'},
+  {id:'dark', name:'Тёмная'},
+  {id:'amoled', name:'Ночь · AMOLED'},
+  {id:'paper', name:'Бумага'},
+  {id:'calm', name:'Спокойствие'},
+  {id:'script', name:'Рукопись'},
+  {id:'contrast', name:'Высокий контраст'},
+];
+const THEME_ACCENTS={light:'#007AFF',dark:'#0A84FF',amoled:'#5E9BFF',paper:'#A5622A',calm:'#6F9A86',script:'#2E4A6B',contrast:'#0040C0'};
+const THEME_PREVIEW={light:['#F2F2F7','#FFFFFF','#007AFF'],dark:['#000000','#1C1C1E','#0A84FF'],amoled:['#000000','#0B0B0C','#5E9BFF'],paper:['#F4EDE0','#FFF9EF','#A5622A'],calm:['#E6ECE8','#F3F8F5','#6F9A86'],script:['#F6F0E4','#FFFBF2','#2E4A6B'],contrast:['#FFFFFF','#FFFFFF','#0040C0']};
+const THEME_FONTS={paper:'serif',calm:'round',script:'script'};
+const FONTS=[
+  {id:'auto', name:'Как в теме'},
+  {id:'system', name:'Системный'},
+  {id:'serif', name:'С засечками'},
+  {id:'round', name:'Скруглённый'},
+  {id:'script', name:'Рукописный'},
+];
+const FONT_CSS={system:'-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,"Segoe UI",Roboto,sans-serif',serif:"'LSost Serif', Georgia, 'Times New Roman', serif",round:"'LSost Round', -apple-system, Arial, sans-serif",script:"'LSost Serif', Georgia, serif"};
+const FONT_TITLE_CSS={serif:"'LSost Serif', Georgia, serif",round:"'LSost Round', -apple-system, Arial, sans-serif",script:"'LSost Script', 'LSost Serif', cursive"};
+function currentTheme(){
+  const t=(state&&state.set&&state.set.theme)||'auto';
+  if(t==='auto') return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+  return THEME_ACCENTS[t]?t:'light';
+}
+function themeName(id){ const t=THEMES.find(x=>x.id===id); return t?t.name:'Как в системе'; }
+function fontName(id){ const f=FONTS.find(x=>x.id===id); return f?f.name:'Как в теме'; }
 function applyAccent(){
-  const a=(state&&state.set&&state.set.accent)||'#007AFF';
+  const eff=currentTheme();
+  const raw=(state&&state.set&&state.set.accent)||'auto';
+  const a=(!raw||raw==='auto')?(THEME_ACCENTS[eff]||'#007AFF'):raw;
   document.documentElement.style.setProperty('--accent', a);
   const ci=$('#accentCustom'); if(ci) ci.value=a;
 }
 function renderAccents(){
   const el=$('#accentSwatches'); if(!el)return;
-  const cur=((state.set&&state.set.accent)||'#007AFF').toLowerCase();
-  el.innerHTML=PALETTE.map(c=>'<button class="sw'+(c.toLowerCase()===cur?' on':'')+'" data-c="'+c+'" style="background:'+c+';color:'+c+'"></button>').join('');
+  const eff=currentTheme();
+  const raw=(state&&state.set&&state.set.accent)||'auto';
+  const cur=(raw==='auto')?(THEME_ACCENTS[eff]||'#007AFF'):raw;
+  el.innerHTML=PALETTE.map(c=>'<button class="sw'+(c.toLowerCase()===cur.toLowerCase()?' on':'')+'" data-c="'+c+'" style="background:'+c+';color:'+c+'"></button>').join('');
   const ci=$('#accentCustom'); if(ci) ci.value=cur;
+  const av=$('#acAutoVal'); if(av) av.textContent=(raw==='auto')?'включено':'по умолчанию';
+}
+function renderAppearance(){
+  const th=(state&&state.set&&state.set.theme)||'auto';
+  const fo=(state&&state.set&&state.set.font)||'auto';
+  const sub=$('#appearanceSub'); if(sub) sub.textContent=themeName(th)+' · '+fontName(fo);
+  const tv=$('#apThemeVal'); if(tv) tv.textContent=themeName(th);
+  const fv=$('#apFontVal'); if(fv) fv.textContent=fontName(fo);
+  const av=$('#apAccentVal');
+  if(av){ const eff=currentTheme(), raw=(state.set.accent||'auto'); const a=(raw==='auto')?(THEME_ACCENTS[eff]||'#007AFF'):raw;
+    av.innerHTML='<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+a+';margin-right:6px;vertical-align:middle"></i>'+(raw==='auto'?'по теме':'свой'); }
+}
+function renderThemeList(){
+  const el=$('#themeList'); if(!el)return;
+  const cur=(state&&state.set&&state.set.theme)||'auto';
+  el.innerHTML=THEMES.map(t=>{
+    let prev;
+    if(t.id==='auto') prev='<span class="thprev" style="background:linear-gradient(90deg,#F2F2F7 50%,#0B0B0C 50%)"><i style="background:#fff"></i><i style="background:#1C1C1E"></i></span>';
+    else { const p=THEME_PREVIEW[t.id]; prev='<span class="thprev" style="background:'+p[0]+';border:1px solid rgba(0,0,0,.12)"><i style="background:'+p[1]+'"></i><i style="background:'+p[2]+'"></i></span>'; }
+    const fam = t.id==='script' ? "'LSost Script', cursive" : t.id==='paper'||t.id==='auto' ? null : t.id==='calm' ? "'LSost Round', sans-serif" : null;
+    return '<button class="row" data-theme="'+t.id+'" style="width:100%;text-align:left">'+prev+
+      '<span class="row-title" style="flex:1'+(fam?';font-family:'+fam:'')+'">'+t.name+'</span>'+
+      (cur===t.id?'<svg class="row-chevron" viewBox="0 0 14 14" style="width:18px;height:18px;color:var(--accent)"><path d="m2.5 7.5 3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+
+      '</button>';
+  }).join('');
+}
+function renderFontList(){
+  const el=$('#fontList'); if(!el)return;
+  const cur=(state&&state.set&&state.set.font)||'auto';
+  el.innerHTML=FONTS.map(f=>{
+    const fam = f.id==='serif' ? FONT_CSS.serif : f.id==='round' ? FONT_CSS.round : f.id==='script' ? FONT_CSS.script : null;
+    const ff = f.id==='auto' ? (THEME_FONTS[currentTheme()]||'system') : f.id;
+    const exFam = FONT_CSS[ff]||FONT_CSS.system;
+    return '<button class="row" data-font="'+f.id+'" style="width:100%;text-align:left;flex-direction:column;align-items:stretch;gap:2px">'+
+      '<span style="display:flex;align-items:center;gap:8px"><span class="row-title" style="flex:1'+(fam?';font-family:'+fam:'')+'">'+f.name+'</span>'+
+      (cur===f.id?'<svg viewBox="0 0 14 14" style="width:18px;height:18px;color:var(--accent)"><path d="m2.5 7.5 3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+
+      '</span><span class="row-sub" style="font-family:'+exFam+';font-size:16px;letter-spacing:0">Сегодня · Тревога 3 · Сон 7,5 ч</span></button>';
+  }).join('');
+}
+async function forgotPassword(){
+  const em=($('#authEmail').value||'').trim();
+  if(!em||!/^\S+@\S+\.\S+$/.test(em)){ toast('Впиши почту в поле выше'); try{ $('#authEmail').focus(); }catch(e){} return; }
+  try{
+    const r=await fetch(SB_URL+'/auth/v1/recover',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em})});
+    if(r.ok){ toast('Письмо отправлено. Открой ссылку из письма — задашь новый пароль'); }
+    else{ let d={}; try{ d=await r.json(); }catch(e){} toast('Не получилось: '+(d.msg||d.error_description||r.status)); }
+  }catch(e){ toast('Нет сети'); }
+}
+async function showNewPassDialog(){
+  const r=await sheet({title:'Новый пароль',message:'Задайте новый пароль для входа по почте.',field:{placeholder:'не короче 6 символов',type:'password'},actions:[{label:'Сохранить'},{label:'Позже',style:'cancel'}]});
+  if(r.cancel||!r.value) return;
+  const np=(r.value||'').trim();
+  if(np.length<6){ toast('Пароль — от 6 символов'); return; }
+  const t=await sbEnsureToken();
+  if(!t){ toast('Ссылка устарела — откройте её из письма ещё раз'); return; }
+  try{
+    const resp=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({password:np})});
+    if(!resp.ok){ toast('Не удалось сменить пароль'); return; }
+  }catch(e){ toast('Нет сети'); return; }
+  try{
+    const sess=sbSession(); const email=(sess&&sess.email)||'';
+    if(email && state && HAS_CRYPTO){
+      const salt=await saltFromEmail(email);
+      const nk=await deriveKey(np, salt);
+      key=nk;
+      try{ const raw=await crypto.subtle.exportKey('raw',key); localStorage.setItem('sost.key', b64(new Uint8Array(raw))); }catch(e){}
+      await saveNow();
+      toast('Пароль изменён');
+    } else toast('Пароль изменён');
+  }catch(e){ toast('Пароль изменён'); }
 }
 
 /* ---------- вход по ссылке из письма (hash с access_token) ---------- */
@@ -2774,6 +3006,7 @@ async function handleAuthHash(){
   const p=new URLSearchParams(h.slice(1));
   const at=p.get('access_token'), rt=p.get('refresh_token');
   if(!at) return false;
+  if(p.get('type')==='recovery'){ window.__recovery=true; }
   history.replaceState(null,'',location.pathname+location.search);
   const sess={access_token:at, refresh_token:rt||null,
     expires_at:Date.now()+((parseInt(p.get('expires_in')||'3600',10))*1000), email:null, user_id:null};
@@ -3003,9 +3236,15 @@ function openHelplines(){
 
 /* ---------- тема ---------- */
 function applyTheme(){
-  const t=(state&&state.set&&state.set.theme)||'auto';
-  if(t==='auto') document.documentElement.removeAttribute('data-theme');
-  else document.documentElement.setAttribute('data-theme', t);
+  const eff=currentTheme();
+  document.documentElement.setAttribute('data-theme', eff);
+  const f=(state&&state.set&&state.set.font)||'auto';
+  const effF=(f==='auto')?(THEME_FONTS[eff]||'system'):f;
+  const root=document.documentElement.style;
+  root.setProperty('--font', FONT_CSS[effF]||FONT_CSS.system);
+  root.setProperty('--font-title', FONT_TITLE_CSS[effF]||FONT_CSS[effF]||FONT_CSS.system);
+  applyAccent();
+  renderAppearance();
 }
 
 /* ---------- CSV ---------- */
@@ -3064,7 +3303,8 @@ function showPinGate(){
     '<div class="q-text" style="padding:0 0 14px">Введите PIN</div>'+
     '<div class="field" style="width:200px"><input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" style="text-align:center;letter-spacing:8px;font-size:22px"></div>'+
     '<div class="footnote" id="pinHint" style="margin-top:10px;min-height:16px"></div>'+
-    '<button class="btn btn-primary" id="pinGo" style="width:200px;margin-top:12px">ОК</button></div>';
+    '<button class="btn btn-primary" id="pinGo" style="width:200px;margin-top:12px">ОК</button>'+
+    '<button class="btn btn-plain" id="pinForgot" style="width:200px;margin-top:8px;font-size:15px;color:var(--label2)">Забыли PIN?</button></div>';
   document.body.appendChild(ov);
   const hint=$('#pinHint');
   const refresh=()=>{
@@ -3076,6 +3316,20 @@ function showPinGate(){
     hint.textContent=t<5?('Осталось попыток: '+t):'';
   };
   refresh();
+  const pf=$('#pinForgot'); if(pf) pf.addEventListener('click',()=>{
+    const meta=JSON.parse(localStorage.getItem('sost.meta')||'null');
+    if(meta&&meta.provider==='supabase'){
+      if(confirm('Войти по почте, чтобы заново получить данные из облака? PIN можно будет задать снова.')){
+        try{ localStorage.removeItem('sost.wrap'); localStorage.removeItem('sost.key'); }catch(e){}
+        ov.remove(); location.reload();
+      }
+    } else {
+      if(confirm('Сбросить PIN? Записи на этом устройстве будут удалены — их ключ зашифрован PIN-ом.')){
+        try{ localStorage.clear(); }catch(e){}
+        location.reload();
+      }
+    }
+  });
   const go=async()=>{
     if(pinLockLeft()>0)return;
     const v=$('#pinInput').value.trim();
@@ -3201,7 +3455,7 @@ function openDxEdit(){
 }
 
 /* ---------- i18n: русский / english ---------- */
-const EN_DICT={" · без — ": " · without — ", " · сон 6+ ч — ": " · sleep 6+ h — ", " из ": " of ", " против ": " vs ", ". Перейди по ссылке из него и нажми «Войти».": ". Follow the link in it and tap “Войти”.", "1 из 2": "1 of 2", "2 из 2": "2 of 2", "30 дней": "30 days", "4 вопроса": "4 questions", "5 вопросов": "5 questions", "5 вопросов · последние 2 недели": "5 questions · last 2 weeks", "6 вопросов · последние 2 недели": "6 questions · last 2 weeks", "7 дней": "7 days", "AES-256-GCM · ключ только на устройстве": "AES-256-GCM · key stays on device", "CSV сохранён": "CSV saved", "PIN убран": "PIN removed", "PIN установлен": "PIN set", "PIN-код": "PIN", "[Состояние ": "[Sostoyanie ", "] Баг": "] Bug", "] Отзыв": "] Review", "«Дети онлайн»": "“Kids Online”", "«Начать» — аккаунт на этом устройстве, без почты. Или войди по почте, чтобы синхронизировать данные между устройствами.": "“Start” — an account on this device, no email. Or sign in with email to sync between devices.", "Авто": "Auto", "Адаптация AQ-10": "Adapted from AQ-10", "Адаптация ASRS": "Adapted from ASRS", "Адаптация GAD-7": "Adapted from GAD-7", "Адаптация ISI": "Adapted from ISI", "Адаптация OCI-R": "Adapted from OCI-R", "Адаптация PC-PTSD-5": "Adapted from PC-PTSD-5", "Адаптация PHQ-9": "Adapted from PHQ-9", "Адаптация SCOFF": "Adapted from SCOFF", "Адаптация скрининга MDQ": "Adapted from MDQ screening", "Аккаунт": "Account", "Аккаунт перенесён": "Account transferred", "Аккаунт создан": "Account created", "Акцентный цвет": "Accent colour", "Апатия, безволие": "Apathy, low drive", "Архив сохранён": "Archive saved", "Баг": "Bug", "Без имени": "No name", "Безопасность": "Security", "Беларусь": "Belarus", "Беспокоит что переедаете": "Worried about overeating", "Бессонница": "Insomnia", "Биполярное аффективное расстройство": "Bipolar affective disorder", "Боли без причины": "Pain without cause", "Больше половины дней": "More than half the days", "Была особенно высокая уверенность в себе": "Especially high self-confidence", "Были периоды когда голова работала особенно быстро": "Periods when thinking was especially fast", "В файле нет данных аккаунта": "No account data in the file", "В этом окружении шифрование недоступно — откройте файл в браузере": "Encryption unavailable here — open the file in a browser", "Важно": "Important", "Введите название": "Enter a name", "Введите пароль": "Enter password", "Великобритания — Samaritans": "UK — Samaritans", "Версия": "Version", "Весь журнал": "Full journal", "Вечернее напоминание": "Evening reminder", "Взгляд на себя «со стороны»": "Seeing yourself from outside", "Внимание и активность": "Attention and activity", "Возможны признаки": "Signs possible", "Возможны признаки ОКР": "Possible OCD signs", "Возможны признаки подъёма": "Possible elevation signs", "Войдите в аккаунт": "Sign in", "Войти": "Sign in", "Войти офлайн на этом устройстве": "Open offline on this device", "Время": "Time", "Время приёма": "Time", "Все симптомы": "All symptoms", "Всё время": "All time", "Вход через Apple (демо)": "Sign in with Apple (demo)", "Вход через Google (демо)": "Sign in with Google (demo)", "Вчера": "Yesterday", "Вы вошли": "Signed in", "Вызывала ли рвоту чтобы похудеть": "Made yourself vomit to lose weight", "Выйти": "Sign out", "Выйти из аккаунта": "Sign out", "Выйти из аккаунта?": "Sign out?", "Выпала": "Dissociated", "Высокая": "High", "Высокий риск": "High risk", "Германия — Telefonseelsorge": "Germany — Telefonseelsorge", "Гиперкинетические расстройства (ГРДВ)": "Hyperkinetic disorders (ADHD)", "Голова": "Head", "Головные боли": "Headaches", "Головокружение": "Dizziness", "Грудь": "Chest", "Да": "Yes", "Далее": "Next", "Данные": "Data", "Данные останутся на этом устройстве. Сможешь войти снова.": "Data stays on this device. You can sign in again.", "Депрессивный эпизод": "Depressive episode", "Диагноз из МКБ-10, класс F": "ICD-10 diagnosis, class F", "Диагнозы": "Diagnoses", "Диагнозы обновлены": "Diagnoses updated", "Динамика": "Trends", "Диссоциативные расстройства": "Dissociative disorders", "Дневник": "Diary", "Дневник симптомов и самонаблюдения. Записи шифруются на устройстве и синхронизируются между устройствами.": "Symptom and self-observation diary. Entries are encrypted on device and synced between devices.", "Добавить": "Add", "Добавить фото": "Add photo", "Добавлены примеры за 14 дней": "Added 14 days of samples", "Добавьте симптомы": "Add symptoms", "Доза": "Dose", "Другие страны": "Other countries", "Если плохо": "If you feel bad", "Живот": "Abdomen", "Журнал событий": "Event log", "Забываю про дела и обязательства": "Forget tasks and commitments", "Забывчивость": "Forgetfulness", "Заметка к дню": "Note for the day", "Заметные": "Noticeable", "Замечаю слабые звуки которых не замечают другие": "Notice faint sounds others don't", "Записано": "Recorded", "Записать": "Record", "Запись за сегодня сохранена · ": "Today's entry saved · ", "Запись сохранена": "Entry saved", "Заполнить примером за 14 дней": "Fill with 14 days of samples", "Избегание": "Avoidance", "Избегание мест людей или разговоров которые напоминают о них": "Avoiding places, people or talks that remind of it", "Избегание напоминаний": "Avoiding reminders", "Изменение аппетита": "Appetite change", "Изменить": "Edit", "Изменить имя": "Edit name", "Изменить список симптомов": "Edit symptom list", "Импульсивность": "Impulsivity", "Импульсивные поступки о которых потом жалею": "Impulsive acts I later regret", "Имя": "Name", "Имя и фото видит только тот, кто смотрит в этот телефон.": "Only whoever looks at this phone sees the name and photo.", "Имя изменено": "Name changed", "Имя профиля": "Profile name", "Иногда": "Sometimes", "Кажется что люди следят или говорят о вас": "Feels like people watch or talk about you", "Казахстан": "Kazakhstan", "Как вас называть": "What to call you", "Ключ устройства не найден": "Device key not found", "Ком в горле": "Lump in the throat", "Кошмары": "Nightmares", "Лекарства": "Medications", "Лекарство": "Medication", "Лекарство удалено": "Medication removed", "Лицо": "Face", "Локального аккаунта нет": "No local account", "Локальный аккаунт не найден": "Local account not found", "Лёгкие": "Mild", "Мало интереса или удовольствия от дел": "Little interest or pleasure in doing things", "Минимальные признаки": "Minimal signs", "Минимум 6 символов": "At least 6 characters", "Можно выбрать несколько — наборы симптомов объединятся.": "Pick several — symptom sets combine.", "Мысли путаются трудно понять собственные": "Thoughts jumble, hard to follow your own", "Мытьё и чистка": "Washing and cleaning", "Мышечное напряжение": "Muscle tension", "На устройстве уже есть аккаунт — войди по почте": "This device already has an account — sign in with email", "Наблюдаемые состояния": "Observed conditions", "Навязчивости": "Obsessions", "Навязчивые мысли": "Intrusive thoughts", "Назад": "Back", "Название": "Name", "Написать отзыв": "Write a review", "Напишите пару слов": "Write a few words", "Напоминание включено (время 21:00)": "Reminder on (21:00)", "Напоминание выключено": "Reminder off", "Напоминание сработает, пока приложение открыто.": "Reminder fires while the app is open.", "Напоминания": "Reminders", "Напоминания работают, пока приложение открыто.": "Reminders work while the app is open.", "Нарушения сна": "Sleep disorders", "Настроение": "Mood", "Настроение: подъёмы": "Mood: ups", "Настройки": "Settings", "Начать": "Start", "Начать — на этом устройстве": "Start — on this device", "Начиналось сразу много дел": "Started many things at once", "Не получилось прочитать файл": "Couldn't read the file", "Не получилось: ": "Failed: ", "Не удалось открыть данные": "Couldn't open data", "Не удалось синхронизировать (": "Sync failed (", "Не удалось сохранить": "Couldn't save", "Не хватает сна": "Not enough sleep", "Небольшие": "Slight", "Неверная почта или пароль. Впервые здесь? Жми «Создать аккаунт»": "Wrong email or password. First time here? Tap “Create account”", "Неверный пароль": "Wrong password", "Невозможность остановить или контролировать беспокойство": "Can't stop or control worry", "Немного": "A little", "Необычный опыт": "Unusual experience", "Неприятные воспоминания или сны о тяжёлых событиях": "Upsetting memories or dreams of hard events", "Несколько дней": "Several days", "Нет": "No", "Нет проблем": "No problems", "Нет сети": "No connection", "Нет симптомов": "No symptoms", "Неудовлетворённость сном": "Dissatisfied with sleep", "Ниже порога": "Below threshold", "Низкая": "Low", "Низкий риск": "Low risk", "Никогда": "Never", "Нисколько": "Not at all", "Новое лекарство": "New medication", "Новый PIN (4 цифры)": "New PIN (4 digits)", "Новый пароль": "New password", "Ноги": "Legs", "Нормально": "Okay", "Нужны ровно 4 цифры": "Exactly 4 digits needed", "О приложении": "About", "Обратная связь": "Feedback", "Обсессивно-компульсивное расстройство": "Obsessive-compulsive disorder", "Ограничение питания": "Restricted eating", "Онемение, покалывания": "Numbness, tingling", "Опросники": "Questionnaires", "Отвлекаюсь": "Easily distracted", "Отзыв": "Review", "Отзыв или баг": "Review or bug", "Отзыв: ": "Review: ", "Отзывы": "Reviews", "Откроется почта с готовым письмом — оно уйдёт админу, останется нажать «Отправить».": "Mail opens with a ready letter — it goes to the admin, just tap “Send”.", "Открываю почту…": "Opening mail…", "Открыть локальные данные (без пароля)": "Open local data (no password)", "Отлично": "Great", "Отмена": "Cancel", "Отметить приём": "Mark dose", "Отметить симптомы до сна": "Mark symptoms before sleep", "Отметьте симптомы, которые хотите замечать каждый день. Свои можно добавить ниже.": "Pick symptoms you want to track daily. Add your own below.", "Отметьте хотя бы один симптом": "Pick at least one symptom", "Отмеченные состояния: ": "Observed conditions: ", "Отмеченные состояния: не выбраны": "Observed conditions: none", "Отправить письмом": "Send by email", "Отчёт в PDF": "PDF report", "Отчёт откроется в системном диалоге печати — выберите «Сохранить в PDF».": "The report opens in the print dialog — choose “Save as PDF”.", "Оформление": "Appearance", "Оценки: 0 — нет, 1 — слабо, 2 — умеренно, 3 — сильно, 4 — очень сильно": "Scores: 0 — none, 1 — mild, 2 — moderate, 3 — strong, 4 — very strong", "Оцепенение, отстранённость": "Numbing, detachment", "Оцепенение: будто ничего не чувствуете": "Numbing: as if feeling nothing", "Очень": "Very", "Очень сильно": "Very strong", "Очень сильные": "Very severe", "Очень узкие интересы": "Very narrow interests", "Очень часто": "Very often", "Ощущение нереальности": "Unreality feeling", "Ощущение нереальности происходящего": "Feeling unreality", "Ощущение себя": "Sense of self", "Ощущение что близкие — чужие не настоящие": "Feeling that close ones are strangers, not real", "Паника при столкновении": "Panic on encounter", "Паническое и генерализованное тревожное": "Panic and generalised anxiety", "Пароль изменён": "Password changed", "Пароль — от 6 символов": "Password — 6+ characters", "Перенести локальный аккаунт из файла": "Import local account from file", "Перепады настроения": "Mood swings", "Период наблюдения: ": "Observation period: ", "Письмо отправлено на ": "Email sent to ", "Питание": "Eating", "Плохо": "Bad", "Плохо спала, тревожное утро": "Slept badly, anxious morning", "Плохое мнение о себе, чувство что вы подводите близких": "Low opinion of self, feeling you let loved ones down", "Побочка": "Side effect", "Повышенная бдительность": "Hypervigilance", "Подавленное настроение": "Low mood", "Подавленное, тоскливое настроение": "Depressed, gloomy mood", "Подавленность": "Low mood", "Подозрительность, идеи отношения": "Suspiciousness, ideas of reference", "Помощь": "Help", "Пора принять ": "Time to take ", "Постоянная настороженность вздрагиваете": "Constantly on guard, startle easily", "Постоянное беспокойство": "Constant worry", "Постоянные мысли о еде": "Constant thoughts about food", "Постоянные навязчивые мысли от которых трудно избавиться": "Persistent intrusive thoughts hard to shake", "Потеря больше 6–7 кг за 3 месяца": "Lost 6–7+ kg in 3 months", "Потеря времени": "Lost time", "Потеря интереса": "Loss of interest", "Потливость, дрожь": "Sweating, trembling", "Потребность в порядке и симметрии": "Need for order and symmetry", "Потребность в порядке, симметрии": "Need for order, symmetry", "Потребность в рутине": "Need for routine", "Почта": "Email", "Почта ещё не подтверждена — перейди по ссылке из письма": "Email not confirmed — follow the link in the letter", "Почта подтверждена — войди по паролю": "Email confirmed — sign in with password", "Почти каждый день": "Nearly every day", "Почти не нужно было сна — и было много сил": "Hardly needed sleep — lots of energy", "Предчувствие плохого": "Foreboding", "Приподнятое настроение": "Elevated mood", "Приступы паники": "Panic attacks", "Провалы в памяти": "Memory gaps", "Провалы в памяти потеря времени": "Memory gaps, lost time", "Проверки: замки свет плита не случилось ли что-то с близкими": "Checking: locks, stove — if something happened to loved ones", "Проверь почту — отправили письмо": "Check your email — we sent a letter", "Проверьте адрес почты": "Check the email address", "Профиль": "Profile", "Профиль, записи и ключ шифрования будут стёрты с устройства. Восстановить их будет нельзя.": "Profile, entries and encryption key will be erased from the device. Cannot be restored.", "Раздражительность": "Irritability", "Расстройства аутистического спектра": "Autism spectrum disorders", "Расстройства приёма пищи": "Eating disorders", "Расстройства сна": "Sleep disorders", "Реакция на стресс, ПТСР": "Stress reaction, PTSD", "Редко": "Rarely", "Резкие перепады настроения": "Sharp mood swings", "Результат сохранён": "Result saved", "Рекуррентное депрессивное расстройство": "Recurrent depressive disorder", "Ритуалы и проверки": "Rituals and checking", "Россия": "Russia", "Руки": "Arms", "США — кризисная линия": "USA — crisis line", "Самонаблюдение": "Self-observation", "Светлая": "Light", "Свой симптом": "Custom symptom", "Свой цвет": "Custom colour", "Сегодня": "Today", "Сенсорная перегрузка": "Sensory overload", "Сенсорные и социальные особенности": "Sensory and social features", "Сердцебиение": "Palpitations", "Сильно": "Strong", "Сильные": "Severe", "Симптомы": "Symptoms", "Синхронизация": "Sync", "Синхронизировано": "Synced", "Синхронизировать сейчас": "Sync now", "Скорее да": "Rather yes", "Скорее нет": "Rather no", "Слабо": "Mild", "Слишком сильное беспокойство по разным поводам": "Excessive worry about many topics", "Слуховые галлюцинации": "Auditory hallucinations", "Слышались звуки или голоса которых не слышали другие": "Heard sounds or voices others didn't", "Сменить пароль": "Change password", "Сначала добавьте симптомы": "Add symptoms first", "Снижение потребности во сне": "Decreased need for sleep", "Совсем не про меня": "Not like me at all", "Совсем нет": "Not at all", "Создать аккаунт": "Create account", "Сокрытие еды": "Hiding food", "Соматоформные расстройства": "Somatoform disorders", "Сон": "Sleep", "Сон мешает днём": "Sleep interferes with daytime", "Сонливость днём": "Daytime sleepiness", "Состояние": "Sostoyanie", "Сохранено": "Saved", "Сохранить": "Save", "Сохранить запись": "Save entry", "Специфические расстройства личности": "Specific personality disorders", "Спина": "Back", "Спокойный день, много было сил": "Calm day, had lots of energy", "Способ входа": "Sign-in method", "Спутанность мыслей": "Thought confusion", "Средне": "Average", "Средний балл по всем симптомам": "Average score across all symptoms", "Статистика": "Statistics", "Стимы, повторяющиеся движения": "Stims, repetitive movements", "Страх быть отвергнутой": "Fear of being rejected", "Страх быть отвергнутым": "Fear of rejection", "Страх конкретных ситуаций": "Fear of specific situations", "Страх набора веса": "Fear of gaining weight", "Страх что может случиться что-то ужасное": "Fear something terrible may happen", "Стресс и воспоминания": "Stress and memories", "Субклиническая": "Subclinical", "Считаете себя слишком толстой": "See yourself as too fat", "Счёт, повторение действий": "Counting, repeating actions", "Такой аккаунт уже есть — нажми «Войти»": "Such account exists — tap “Sign in”", "Телесные симптомы": "Physical symptoms", "Телефон": "Phone", "Телефон доверия": "Helpline", "Тема": "Theme", "Теплокарта месяца": "Month heatmap", "Точно про меня": "Definitely like me", "Тошнота": "Nausea", "Тратилось больше денег чем обычно": "Spent more money than usual", "Траты сверх меры": "Overspending", "Тревога": "Anxiety", "Тревога при нарушении порядка": "Anxiety when order is broken", "Тревожно-фобические расстройства": "Anxiety-phobic disorders", "Трудно «читать между строк»": "Hard to “read between the lines”", "Трудно вспомнить что было вчера": "Hard to recall yesterday", "Трудно доводить дела до конца": "Hard to finish things", "Трудно доводить до конца последние детали": "Hard to finish final details", "Трудно заводить друзей": "Hard to make friends", "Трудно заснуть": "Hard to fall asleep", "Трудно заснуть, прерывистый сон или наоборот слишком много сна": "Hard to fall asleep, broken sleep or too much sleep", "Трудно контролировать эмоции": "Hard to control emotions", "Трудно концентрироваться": "Hard to concentrate", "Трудно не просыпаться ночью": "Hard to stay asleep at night", "Трудно не просыпаться слишком рано": "Hard not to wake too early", "Трудно переключаться": "Hard to switch tasks", "Трудно расслабиться": "Hard to relax", "Трудно сосредоточиться на чтении, учёбе или разговоре": "Hard to focus on reading, study or conversation", "Трудно удерживать внимание": "Hard to keep attention", "Трудно упорядочивать дела": "Hard to organise tasks", "Трудно усидеть на месте": "Hard to sit still", "Трудно читать выражения лица": "Hard to read facial expressions", "Трудно читать социальные сигналы": "Hard to read social cues", "Трудности в отношениях": "Relationship difficulties", "Трудности концентрации": "Concentration difficulties", "Трудности с расслаблением": "Difficulty relaxing", "Трудности со сном": "Sleep difficulties", "Тяжёлая": "Severe", "Тяжёлые": "Severe", "Тяжёлые, пугающие мысли": "Heavy, frightening thoughts", "Тёмная": "Dark", "Убрать": "Remove", "Убрать PIN?": "Remove PIN?", "Удалить все данные": "Delete all data", "Удалить все данные?": "Delete all data?", "Удалить всё": "Delete all", "Удалить лекарство": "Delete medication", "Ужасно": "Terrible", "Уже в списке": "Already in list", "Украина": "Ukraine", "Умеренная": "Moderate", "Умеренно": "Moderate", "Умеренно тяжёлые": "Moderately severe", "Умеренные": "Moderate", "Ускорение мыслей": "Racing thoughts", "Усталость без причины": "Unexplained fatigue", "Усталость, нет сил": "Fatigue, no energy", "Устойчивое расстройство настроения": "Persistent mood disorder", "Файл сохранён": "File saved", "Флешбэк": "Flashback", "Флешбэки, воспоминания": "Flashbacks, memories", "Фото обновлено": "Photo updated", "Хорошо": "Good", "Часто": "Often", "Частые пробуждения": "Frequent awakenings", "Чаще всего отмечалось": "Most often marked", "Что отслеживать": "What to track", "Что помогло": "What helped", "Что помогло?": "What helped?", "Что совпадает": "What correlates", "Чувство вины после еды": "Guilt after eating", "Чувство вины, бесполезности": "Guilt, worthlessness", "Чувство нервозности, тревоги или взвинченности": "Feeling nervous, anxious or on edge", "Чувство отделённости от людей": "Feeling detached from people", "Чувство отделённости от собственного тела": "Feeling detached from your body", "Чувство отделённости от тела": "Detachment from body", "Чувство пустоты": "Feeling empty", "Чувство усталости или упадок сил": "Tiredness or low energy", "Шизофрения": "Schizophrenia", "Шифрование данных": "Data encryption", "Экспорт CSV": "Export CSV", "Экспорт архива (JSON)": "Export archive (JSON)", "Экспорт локального аккаунта": "Export local account", "Экспортировать отчёт в PDF": "Export PDF report", "Эмоции и отношения": "Emotions and relationships", "Эмоциональная отгороженность": "Emotional detachment", "Эпизод": "Episode", "Эпизоды переедания": "Binge episodes", "авг": "Aug", "апр": "Apr", "больше": "more", "вкл": "on", "войдите, чтобы включить": "sign in to enable", "вс": "Sun", "всё время": "all time", "вт": "Tue", "выкл": "off", "дек": "Dec", "день": "day", "детская линия во многих странах ЕС": "child helpline in many EU countries", "детский телефон доверия — бесплатно, круглосуточно, анонимно": "child helpline — free, 24/7, anonymous", "детский телефон доверия, круглосуточно": "child helpline, 24/7", "дней": "days", "дня": "days", "ещё не синхронизировано": "not synced yet", "или по почте": "or by email", "июл": "Jul", "июн": "Jun", "контакт-центр по вопросам семьи и детей": "family and child contact centre", "линия для детей и молодёжи": "helpline for children and youth", "линия для детей и молодёжи (La Strada)": "helpline for children and youth (La Strada)", "май": "May", "мар": "Mar", "меньше": "less", "наблюдение с ": "tracking since ", "например, мама": "e.g., mum", "не выполнен вход": "not signed in", "неверно": "wrong", "ноя": "Nov", "обновлено ": "updated ", "окт": "Oct", "отзыв": "review", "пн": "Mon", "последние 30 дней": "last 30 days", "последние 7 дней": "last 7 days", "прогулка, душ, звонок, музыка…": "walk, shower, call, music…", "пт": "Fri", "сб": "Sat", "сен": "Sep", "симптом": "symptom", "симптома": "symptoms", "симптомов": "symptoms", "ср": "Wed", "та же линия": "same line", "то же, с мобильного": "same, from mobile", "фев": "Feb", "чт": "Thu", "экстренная психологическая помощь": "emergency psychological help", "экстренные службы": "emergency services", "экстренные службы — круглосуточно": "emergency services — 24/7", "янв": "Jan", "＋ Что помогло": "＋ What helped", "Пароль, от 6 символов": "Password, 6+ characters", "1 мин": "1 min", "2 мин": "2 min", "30 с": "30 s", "5 мин": "5 min", "Автоблокировка": "Auto-lock", "Вечером — симптомы и настроение": "In the evening — symptoms and mood", "Воскресенье": "Sunday", "Восстановить из копии": "Restore from backup", "Вторник": "Tuesday", "Графики": "Charts", "День недели": "Day of week", "Закрыть": "Close", "Заметки": "Notes", "Имя и состояния": "Name and conditions", "Отдельные графики": "Separate charts", "Отметь день": "Mark the day", "Политика конфиденциальности": "Privacy Policy", "Понедельник": "Monday", "Понятно": "Got it", "Последние 10 дней с записями": "Last 10 days with entries", "Последние результаты": "Latest results", "Приложение помогает замечать свое состояние и готовить заметки для специалиста. Оно не ставит диагноз и не заменяет врача. В случае ухудшения состояния рекомендуется обратится к специалисту": "The app helps you notice how you feel and prepare notes for a specialist. It does not diagnose and does not replace a doctor. If your condition worsens, please consult a specialist.", "Продолжая, вы принимаете": "By continuing, you accept", "Пройти опросник": "Take a questionnaire", "Профиль и отмеченные состояния": "Profile and marked conditions", "Пятница": "Friday", "Раз в неделю": "Once a week", "Режим «Всё»": "“All” mode", "Резервная копия (полная)": "Backup (full)", "Русский": "Russian", "Спрашивать PIN после": "Ask PIN after", "Среда": "Wednesday", "Суббота": "Saturday", "Сформировать PDF": "Generate PDF", "Таблица оценок": "Score table", "Удалить аккаунт": "Delete account", "Условия использования": "Terms of Use", "Четверг": "Thursday", "Что включить": "What to include", "Язык": "Language", "всё: лекарства, приёмы, события, опросники": "everything: meds, doses, events, questionnaires", "и": "and", "по каждому симптому · выкл — один общий": "one per symptom · off — single combined", "политику конфиденциальности": "Privacy Policy", "профиль и записи по дням · читается без пароля": "profile and daily entries · readable without a password", "таблица, читается без пароля": "table, readable without a password", "условия использования": "Terms of Use"};
+const EN_DICT={" · без — ": " · without — ", " · сон 6+ ч — ": " · sleep 6+ h — ", " из ": " of ", " против ": " vs ", ". Перейди по ссылке из него и нажми «Войти».": ". Follow the link in it and tap “Войти”.", "1 из 2": "1 of 2", "2 из 2": "2 of 2", "30 дней": "30 days", "4 вопроса": "4 questions", "5 вопросов": "5 questions", "5 вопросов · последние 2 недели": "5 questions · last 2 weeks", "6 вопросов · последние 2 недели": "6 questions · last 2 weeks", "7 дней": "7 days", "AES-256-GCM · ключ только на устройстве": "AES-256-GCM · key stays on device", "CSV сохранён": "CSV saved", "PIN убран": "PIN removed", "PIN установлен": "PIN set", "PIN-код": "PIN", "[Состояние ": "[Sostoyanie ", "] Баг": "] Bug", "] Отзыв": "] Review", "«Дети онлайн»": "“Kids Online”", "«Начать» — аккаунт на этом устройстве, без почты. Или войди по почте, чтобы синхронизировать данные между устройствами.": "“Start” — an account on this device, no email. Or sign in with email to sync between devices.", "Авто": "Auto", "Адаптация AQ-10": "Adapted from AQ-10", "Адаптация ASRS": "Adapted from ASRS", "Адаптация GAD-7": "Adapted from GAD-7", "Адаптация ISI": "Adapted from ISI", "Адаптация OCI-R": "Adapted from OCI-R", "Адаптация PC-PTSD-5": "Adapted from PC-PTSD-5", "Адаптация PHQ-9": "Adapted from PHQ-9", "Адаптация SCOFF": "Adapted from SCOFF", "Адаптация скрининга MDQ": "Adapted from MDQ screening", "Аккаунт": "Account", "Аккаунт перенесён": "Account transferred", "Аккаунт создан": "Account created", "Акцентный цвет": "Accent colour", "Апатия, безволие": "Apathy, low drive", "Архив сохранён": "Archive saved", "Баг": "Bug", "Без имени": "No name", "Безопасность": "Security", "Беларусь": "Belarus", "Беспокоит что переедаете": "Worried about overeating", "Бессонница": "Insomnia", "Биполярное аффективное расстройство": "Bipolar affective disorder", "Боли без причины": "Pain without cause", "Больше половины дней": "More than half the days", "Была особенно высокая уверенность в себе": "Especially high self-confidence", "Были периоды когда голова работала особенно быстро": "Periods when thinking was especially fast", "В файле нет данных аккаунта": "No account data in the file", "В этом окружении шифрование недоступно — откройте файл в браузере": "Encryption unavailable here — open the file in a browser", "Важно": "Important", "Введите название": "Enter a name", "Введите пароль": "Enter password", "Великобритания — Samaritans": "UK — Samaritans", "Версия": "Version", "Весь журнал": "Full journal", "Вечернее напоминание": "Evening reminder", "Взгляд на себя «со стороны»": "Seeing yourself from outside", "Внимание и активность": "Attention and activity", "Возможны признаки": "Signs possible", "Возможны признаки ОКР": "Possible OCD signs", "Возможны признаки подъёма": "Possible elevation signs", "Войдите в аккаунт": "Sign in", "Войти": "Sign in", "Войти офлайн на этом устройстве": "Open offline on this device", "Время": "Time", "Время приёма": "Time", "Все симптомы": "All symptoms", "Всё время": "All time", "Вход через Apple (демо)": "Sign in with Apple (demo)", "Вход через Google (демо)": "Sign in with Google (demo)", "Вчера": "Yesterday", "Вы вошли": "Signed in", "Вызывала ли рвоту чтобы похудеть": "Made yourself vomit to lose weight", "Выйти": "Sign out", "Выйти из аккаунта": "Sign out", "Выйти из аккаунта?": "Sign out?", "Выпала": "Dissociated", "Высокая": "High", "Высокий риск": "High risk", "Германия — Telefonseelsorge": "Germany — Telefonseelsorge", "Гиперкинетические расстройства (ГРДВ)": "Hyperkinetic disorders (ADHD)", "Голова": "Head", "Головные боли": "Headaches", "Головокружение": "Dizziness", "Грудь": "Chest", "Да": "Yes", "Далее": "Next", "Данные": "Data", "Данные останутся на этом устройстве. Сможешь войти снова.": "Data stays on this device. You can sign in again.", "Депрессивный эпизод": "Depressive episode", "Диагноз из МКБ-10, класс F": "ICD-10 diagnosis, class F", "Диагнозы": "Diagnoses", "Диагнозы обновлены": "Diagnoses updated", "Динамика": "Trends", "Диссоциативные расстройства": "Dissociative disorders", "Дневник": "Diary", "Дневник симптомов и самонаблюдения. Записи шифруются на устройстве и синхронизируются между устройствами.": "Symptom and self-observation diary. Entries are encrypted on device and synced between devices.", "Добавить": "Add", "Добавить фото": "Add photo", "Добавлены примеры за 14 дней": "Added 14 days of samples", "Добавьте симптомы": "Add symptoms", "Доза": "Dose", "Другие страны": "Other countries", "Если плохо": "If you feel bad", "Живот": "Abdomen", "Журнал событий": "Event log", "Забываю про дела и обязательства": "Forget tasks and commitments", "Забывчивость": "Forgetfulness", "Заметка к дню": "Note for the day", "Заметные": "Noticeable", "Замечаю слабые звуки которых не замечают другие": "Notice faint sounds others don't", "Записано": "Recorded", "Записать": "Record", "Запись за сегодня сохранена · ": "Today's entry saved · ", "Запись сохранена": "Entry saved", "Заполнить примером за 14 дней": "Fill with 14 days of samples", "Избегание": "Avoidance", "Избегание мест людей или разговоров которые напоминают о них": "Avoiding places, people or talks that remind of it", "Избегание напоминаний": "Avoiding reminders", "Изменение аппетита": "Appetite change", "Изменить": "Edit", "Изменить имя": "Edit name", "Изменить список симптомов": "Edit symptom list", "Импульсивность": "Impulsivity", "Импульсивные поступки о которых потом жалею": "Impulsive acts I later regret", "Имя": "Name", "Имя и фото видит только тот, кто смотрит в этот телефон.": "Only whoever looks at this phone sees the name and photo.", "Имя изменено": "Name changed", "Имя профиля": "Profile name", "Иногда": "Sometimes", "Кажется что люди следят или говорят о вас": "Feels like people watch or talk about you", "Казахстан": "Kazakhstan", "Как вас называть": "What to call you", "Ключ устройства не найден": "Device key not found", "Ком в горле": "Lump in the throat", "Кошмары": "Nightmares", "Лекарства": "Medications", "Лекарство": "Medication", "Лекарство удалено": "Medication removed", "Лицо": "Face", "Локального аккаунта нет": "No local account", "Локальный аккаунт не найден": "Local account not found", "Лёгкие": "Mild", "Мало интереса или удовольствия от дел": "Little interest or pleasure in doing things", "Минимальные признаки": "Minimal signs", "Минимум 6 символов": "At least 6 characters", "Можно выбрать несколько — наборы симптомов объединятся.": "Pick several — symptom sets combine.", "Мысли путаются трудно понять собственные": "Thoughts jumble, hard to follow your own", "Мытьё и чистка": "Washing and cleaning", "Мышечное напряжение": "Muscle tension", "На устройстве уже есть аккаунт — войди по почте": "This device already has an account — sign in with email", "Наблюдаемые состояния": "Observed conditions", "Навязчивости": "Obsessions", "Навязчивые мысли": "Intrusive thoughts", "Назад": "Back", "Название": "Name", "Написать отзыв": "Write a review", "Напишите пару слов": "Write a few words", "Напоминание включено (время 21:00)": "Reminder on (21:00)", "Напоминание выключено": "Reminder off", "Напоминание сработает, пока приложение открыто.": "Reminder fires while the app is open.", "Напоминания": "Reminders", "Напоминания работают, пока приложение открыто.": "Reminders work while the app is open.", "Нарушения сна": "Sleep disorders", "Настроение": "Mood", "Настроение: подъёмы": "Mood: ups", "Настройки": "Settings", "Начать": "Start", "Начать — на этом устройстве": "Start — on this device", "Начиналось сразу много дел": "Started many things at once", "Не получилось прочитать файл": "Couldn't read the file", "Не получилось: ": "Failed: ", "Не удалось открыть данные": "Couldn't open data", "Не удалось синхронизировать (": "Sync failed (", "Не удалось сохранить": "Couldn't save", "Не хватает сна": "Not enough sleep", "Небольшие": "Slight", "Неверная почта или пароль. Впервые здесь? Жми «Создать аккаунт»": "Wrong email or password. First time here? Tap “Create account”", "Неверный пароль": "Wrong password", "Невозможность остановить или контролировать беспокойство": "Can't stop or control worry", "Немного": "A little", "Необычный опыт": "Unusual experience", "Неприятные воспоминания или сны о тяжёлых событиях": "Upsetting memories or dreams of hard events", "Несколько дней": "Several days", "Нет": "No", "Нет проблем": "No problems", "Нет сети": "No network", "Нет симптомов": "No symptoms", "Неудовлетворённость сном": "Dissatisfied with sleep", "Ниже порога": "Below threshold", "Низкая": "Low", "Низкий риск": "Low risk", "Никогда": "Never", "Нисколько": "Not at all", "Новое лекарство": "New medication", "Новый PIN (4 цифры)": "New PIN (4 digits)", "Новый пароль": "New password", "Ноги": "Legs", "Нормально": "Okay", "Нужны ровно 4 цифры": "Exactly 4 digits needed", "О приложении": "About", "Обратная связь": "Feedback", "Обсессивно-компульсивное расстройство": "Obsessive-compulsive disorder", "Ограничение питания": "Restricted eating", "Онемение, покалывания": "Numbness, tingling", "Опросники": "Questionnaires", "Отвлекаюсь": "Easily distracted", "Отзыв": "Review", "Отзыв или баг": "Review or bug", "Отзыв: ": "Review: ", "Отзывы": "Reviews", "Откроется почта с готовым письмом — оно уйдёт админу, останется нажать «Отправить».": "Mail opens with a ready letter — it goes to the admin, just tap “Send”.", "Открываю почту…": "Opening mail…", "Открыть локальные данные (без пароля)": "Open local data (no password)", "Отлично": "Great", "Отмена": "Cancel", "Отметить приём": "Mark dose", "Отметить симптомы до сна": "Mark symptoms before sleep", "Отметьте симптомы, которые хотите замечать каждый день. Свои можно добавить ниже.": "Pick symptoms you want to track daily. Add your own below.", "Отметьте хотя бы один симптом": "Pick at least one symptom", "Отмеченные состояния: ": "Observed conditions: ", "Отмеченные состояния: не выбраны": "Observed conditions: none", "Отправить письмом": "Send by email", "Отчёт в PDF": "PDF report", "Отчёт откроется в системном диалоге печати — выберите «Сохранить в PDF».": "The report opens in the print dialog — choose “Save as PDF”.", "Оформление": "Appearance", "Оценки: 0 — нет, 1 — слабо, 2 — умеренно, 3 — сильно, 4 — очень сильно": "Scores: 0 — none, 1 — mild, 2 — moderate, 3 — strong, 4 — very strong", "Оцепенение, отстранённость": "Numbing, detachment", "Оцепенение: будто ничего не чувствуете": "Numbing: as if feeling nothing", "Очень": "Very", "Очень сильно": "Very strong", "Очень сильные": "Very severe", "Очень узкие интересы": "Very narrow interests", "Очень часто": "Very often", "Ощущение нереальности": "Unreality feeling", "Ощущение нереальности происходящего": "Feeling unreality", "Ощущение себя": "Sense of self", "Ощущение что близкие — чужие не настоящие": "Feeling that close ones are strangers, not real", "Паника при столкновении": "Panic on encounter", "Паническое и генерализованное тревожное": "Panic and generalised anxiety", "Пароль изменён": "Password changed", "Пароль — от 6 символов": "Password, 6+ characters", "Перенести локальный аккаунт из файла": "Import local account from file", "Перепады настроения": "Mood swings", "Период наблюдения: ": "Observation period: ", "Письмо отправлено на ": "Email sent to ", "Питание": "Eating", "Плохо": "Bad", "Плохо спала, тревожное утро": "Slept badly, anxious morning", "Плохое мнение о себе, чувство что вы подводите близких": "Low opinion of self, feeling you let loved ones down", "Побочка": "Side effect", "Повышенная бдительность": "Hypervigilance", "Подавленное настроение": "Low mood", "Подавленное, тоскливое настроение": "Depressed, gloomy mood", "Подавленность": "Low mood", "Подозрительность, идеи отношения": "Suspiciousness, ideas of reference", "Помощь": "Help", "Пора принять ": "Time to take ", "Постоянная настороженность вздрагиваете": "Constantly on guard, startle easily", "Постоянное беспокойство": "Constant worry", "Постоянные мысли о еде": "Constant thoughts about food", "Постоянные навязчивые мысли от которых трудно избавиться": "Persistent intrusive thoughts hard to shake", "Потеря больше 6–7 кг за 3 месяца": "Lost 6–7+ kg in 3 months", "Потеря времени": "Lost time", "Потеря интереса": "Loss of interest", "Потливость, дрожь": "Sweating, trembling", "Потребность в порядке и симметрии": "Need for order and symmetry", "Потребность в порядке, симметрии": "Need for order, symmetry", "Потребность в рутине": "Need for routine", "Почта": "Email", "Почта ещё не подтверждена — перейди по ссылке из письма": "Email not confirmed — follow the link in the letter", "Почта подтверждена — войди по паролю": "Email confirmed — sign in with password", "Почти каждый день": "Nearly every day", "Почти не нужно было сна — и было много сил": "Hardly needed sleep — lots of energy", "Предчувствие плохого": "Foreboding", "Приподнятое настроение": "Elevated mood", "Приступы паники": "Panic attacks", "Провалы в памяти": "Memory gaps", "Провалы в памяти потеря времени": "Memory gaps, lost time", "Проверки: замки свет плита не случилось ли что-то с близкими": "Checking: locks, stove — if something happened to loved ones", "Проверь почту — отправили письмо": "Check your email — we sent a letter", "Проверьте адрес почты": "Check the email address", "Профиль": "Profile", "Профиль, записи и ключ шифрования будут стёрты с устройства. Восстановить их будет нельзя.": "Profile, entries and encryption key will be erased from the device. Cannot be restored.", "Раздражительность": "Irritability", "Расстройства аутистического спектра": "Autism spectrum disorders", "Расстройства приёма пищи": "Eating disorders", "Расстройства сна": "Sleep disorders", "Реакция на стресс, ПТСР": "Stress reaction, PTSD", "Редко": "Rarely", "Резкие перепады настроения": "Sharp mood swings", "Результат сохранён": "Result saved", "Рекуррентное депрессивное расстройство": "Recurrent depressive disorder", "Ритуалы и проверки": "Rituals and checking", "Россия": "Russia", "Руки": "Arms", "США — кризисная линия": "USA — crisis line", "Самонаблюдение": "Self-observation", "Светлая": "Light", "Свой симптом": "Custom symptom", "Свой цвет": "Custom colour", "Сегодня": "Today", "Сенсорная перегрузка": "Sensory overload", "Сенсорные и социальные особенности": "Sensory and social features", "Сердцебиение": "Palpitations", "Сильно": "Strong", "Сильные": "Severe", "Симптомы": "Symptoms", "Синхронизация": "Sync", "Синхронизировано": "Synced", "Синхронизировать сейчас": "Sync now", "Скорее да": "Rather yes", "Скорее нет": "Rather no", "Слабо": "Mild", "Слишком сильное беспокойство по разным поводам": "Excessive worry about many topics", "Слуховые галлюцинации": "Auditory hallucinations", "Слышались звуки или голоса которых не слышали другие": "Heard sounds or voices others didn't", "Сменить пароль": "Change password", "Сначала добавьте симптомы": "Add symptoms first", "Снижение потребности во сне": "Decreased need for sleep", "Совсем не про меня": "Not like me at all", "Совсем нет": "Not at all", "Создать аккаунт": "Create account", "Сокрытие еды": "Hiding food", "Соматоформные расстройства": "Somatoform disorders", "Сон": "Sleep", "Сон мешает днём": "Sleep interferes with daytime", "Сонливость днём": "Daytime sleepiness", "Состояние": "Sostoyanie", "Сохранено": "Saved", "Сохранить": "Save", "Сохранить запись": "Save entry", "Специфические расстройства личности": "Specific personality disorders", "Спина": "Back", "Спокойный день, много было сил": "Calm day, had lots of energy", "Способ входа": "Sign-in method", "Спутанность мыслей": "Thought confusion", "Средне": "Average", "Средний балл по всем симптомам": "Average score across all symptoms", "Статистика": "Statistics", "Стимы, повторяющиеся движения": "Stims, repetitive movements", "Страх быть отвергнутой": "Fear of being rejected", "Страх быть отвергнутым": "Fear of rejection", "Страх конкретных ситуаций": "Fear of specific situations", "Страх набора веса": "Fear of gaining weight", "Страх что может случиться что-то ужасное": "Fear something terrible may happen", "Стресс и воспоминания": "Stress and memories", "Субклиническая": "Subclinical", "Считаете себя слишком толстой": "See yourself as too fat", "Счёт, повторение действий": "Counting, repeating actions", "Такой аккаунт уже есть — нажми «Войти»": "Such account exists — tap “Sign in”", "Телесные симптомы": "Physical symptoms", "Телефон": "Phone", "Телефон доверия": "Helpline", "Тема": "Theme", "Теплокарта месяца": "Month heatmap", "Точно про меня": "Definitely like me", "Тошнота": "Nausea", "Тратилось больше денег чем обычно": "Spent more money than usual", "Траты сверх меры": "Overspending", "Тревога": "Anxiety", "Тревога при нарушении порядка": "Anxiety when order is broken", "Тревожно-фобические расстройства": "Anxiety-phobic disorders", "Трудно «читать между строк»": "Hard to “read between the lines”", "Трудно вспомнить что было вчера": "Hard to recall yesterday", "Трудно доводить дела до конца": "Hard to finish things", "Трудно доводить до конца последние детали": "Hard to finish final details", "Трудно заводить друзей": "Hard to make friends", "Трудно заснуть": "Hard to fall asleep", "Трудно заснуть, прерывистый сон или наоборот слишком много сна": "Hard to fall asleep, broken sleep or too much sleep", "Трудно контролировать эмоции": "Hard to control emotions", "Трудно концентрироваться": "Hard to concentrate", "Трудно не просыпаться ночью": "Hard to stay asleep at night", "Трудно не просыпаться слишком рано": "Hard not to wake too early", "Трудно переключаться": "Hard to switch tasks", "Трудно расслабиться": "Hard to relax", "Трудно сосредоточиться на чтении, учёбе или разговоре": "Hard to focus on reading, study or conversation", "Трудно удерживать внимание": "Hard to keep attention", "Трудно упорядочивать дела": "Hard to organise tasks", "Трудно усидеть на месте": "Hard to sit still", "Трудно читать выражения лица": "Hard to read facial expressions", "Трудно читать социальные сигналы": "Hard to read social cues", "Трудности в отношениях": "Relationship difficulties", "Трудности концентрации": "Concentration difficulties", "Трудности с расслаблением": "Difficulty relaxing", "Трудности со сном": "Sleep difficulties", "Тяжёлая": "Severe", "Тяжёлые": "Severe", "Тяжёлые, пугающие мысли": "Heavy, frightening thoughts", "Тёмная": "Dark", "Убрать": "Remove", "Убрать PIN?": "Remove PIN?", "Удалить все данные": "Delete all data", "Удалить все данные?": "Delete all data?", "Удалить всё": "Delete all", "Удалить лекарство": "Delete medication", "Ужасно": "Terrible", "Уже в списке": "Already in list", "Украина": "Ukraine", "Умеренная": "Moderate", "Умеренно": "Moderate", "Умеренно тяжёлые": "Moderately severe", "Умеренные": "Moderate", "Ускорение мыслей": "Racing thoughts", "Усталость без причины": "Unexplained fatigue", "Усталость, нет сил": "Fatigue, no energy", "Устойчивое расстройство настроения": "Persistent mood disorder", "Файл сохранён": "File saved", "Флешбэк": "Flashback", "Флешбэки, воспоминания": "Flashbacks, memories", "Фото обновлено": "Photo updated", "Хорошо": "Good", "Часто": "Often", "Частые пробуждения": "Frequent awakenings", "Чаще всего отмечалось": "Most often marked", "Что отслеживать": "What to track", "Что помогло": "What helped", "Что помогло?": "What helped?", "Что совпадает": "What correlates", "Чувство вины после еды": "Guilt after eating", "Чувство вины, бесполезности": "Guilt, worthlessness", "Чувство нервозности, тревоги или взвинченности": "Feeling nervous, anxious or on edge", "Чувство отделённости от людей": "Feeling detached from people", "Чувство отделённости от собственного тела": "Feeling detached from your body", "Чувство отделённости от тела": "Detachment from body", "Чувство пустоты": "Feeling empty", "Чувство усталости или упадок сил": "Tiredness or low energy", "Шизофрения": "Schizophrenia", "Шифрование данных": "Data encryption", "Экспорт CSV": "Export CSV", "Экспорт архива (JSON)": "Export archive (JSON)", "Экспорт локального аккаунта": "Export local account", "Экспортировать отчёт в PDF": "Export PDF report", "Эмоции и отношения": "Emotions and relationships", "Эмоциональная отгороженность": "Emotional detachment", "Эпизод": "Episode", "Эпизоды переедания": "Binge episodes", "авг": "Aug", "апр": "Apr", "больше": "more", "вкл": "on", "войдите, чтобы включить": "sign in to enable", "вс": "Sun", "всё время": "all time", "вт": "Tue", "выкл": "off", "дек": "Dec", "день": "day", "детская линия во многих странах ЕС": "child helpline in many EU countries", "детский телефон доверия — бесплатно, круглосуточно, анонимно": "child helpline — free, 24/7, anonymous", "детский телефон доверия, круглосуточно": "child helpline, 24/7", "дней": "days", "дня": "days", "ещё не синхронизировано": "not synced yet", "или по почте": "or by email", "июл": "Jul", "июн": "Jun", "контакт-центр по вопросам семьи и детей": "family and child contact centre", "линия для детей и молодёжи": "helpline for children and youth", "линия для детей и молодёжи (La Strada)": "helpline for children and youth (La Strada)", "май": "May", "мар": "Mar", "меньше": "less", "наблюдение с ": "tracking since ", "например, мама": "e.g., mum", "не выполнен вход": "not signed in", "неверно": "wrong", "ноя": "Nov", "обновлено ": "updated ", "окт": "Oct", "отзыв": "review", "пн": "Mon", "последние 30 дней": "last 30 days", "последние 7 дней": "last 7 days", "прогулка, душ, звонок, музыка…": "walk, shower, call, music…", "пт": "Fri", "сб": "Sat", "сен": "Sep", "симптом": "symptom", "симптома": "symptoms", "симптомов": "symptoms", "ср": "Wed", "та же линия": "same line", "то же, с мобильного": "same, from mobile", "фев": "Feb", "чт": "Thu", "экстренная психологическая помощь": "emergency psychological help", "экстренные службы": "emergency services", "экстренные службы — круглосуточно": "emergency services — 24/7", "янв": "Jan", "＋ Что помогло": "＋ What helped", "Пароль, от 6 символов": "Password, 6+ characters", "1 мин": "1 min", "2 мин": "2 min", "30 с": "30 s", "5 мин": "5 min", "Автоблокировка": "Auto-lock", "Вечером — симптомы и настроение": "In the evening — symptoms and mood", "Воскресенье": "Sunday", "Восстановить из копии": "Restore from backup", "Вторник": "Tuesday", "Графики": "Charts", "День недели": "Day of week", "Закрыть": "Close", "Заметки": "Notes", "Имя и состояния": "Name and conditions", "Отдельные графики": "Separate charts", "Отметь день": "Mark the day", "Политика конфиденциальности": "Privacy Policy", "Понедельник": "Monday", "Понятно": "Got it", "Последние 10 дней с записями": "Last 10 days with entries", "Последние результаты": "Latest results", "Приложение помогает замечать свое состояние и готовить заметки для специалиста. Оно не ставит диагноз и не заменяет врача. В случае ухудшения состояния рекомендуется обратится к специалисту": "The app helps you notice how you feel and prepare notes for a specialist. It does not diagnose and does not replace a doctor. If your condition worsens, please consult a specialist.", "Продолжая, вы принимаете": "By continuing, you accept", "Пройти опросник": "Take a questionnaire", "Профиль и отмеченные состояния": "Profile and marked conditions", "Пятница": "Friday", "Раз в неделю": "Once a week", "Режим «Всё»": "“All” mode", "Резервная копия (полная)": "Backup (full)", "Русский": "Russian", "Спрашивать PIN после": "Ask PIN after", "Среда": "Wednesday", "Суббота": "Saturday", "Сформировать PDF": "Generate PDF", "Таблица оценок": "Score table", "Удалить аккаунт": "Delete account", "Условия использования": "Terms of Use", "Четверг": "Thursday", "Что включить": "What to include", "Язык": "Language", "всё: лекарства, приёмы, события, опросники": "everything: meds, doses, events, questionnaires", "и": "and", "по каждому симптому · выкл — один общий": "one per symptom · off — single combined", "политику конфиденциальности": "Privacy Policy", "профиль и записи по дням · читается без пароля": "profile and daily entries · readable without a password", "таблица, читается без пароля": "table, readable without a password", "условия использования": "Terms of Use", "Акцент": "Accent", "Забыли пароль?": "Forgot password?", "Как в теме": "Follow theme", "Удалить записи за день": "Delete entries for this day", "Шрифт": "Font", "Как в системе": "System", "Ночь · AMOLED": "Night · AMOLED", "Бумага": "Paper", "Спокойствие": "Calm", "Рукопись": "Handwriting", "Высокий контраст": "High contrast", "Системный": "System", "С засечками": "Serif", "Скруглённый": "Rounded", "Рукописный": "Handwritten", "Заметка удалена": "Note deleted", "Записи за день удалены": "Entries for the day deleted", "Удалить заметку?": "Delete the note?", "За этот день записей нет": "No entries for this day", "Впиши почту в поле выше": "Enter your email above", "Письмо отправлено. Открой ссылку из письма — задашь новый пароль": "Email sent. Open the link in the email to set a new password", "Не удалось сменить пароль": "Could not change the password", "Забыли PIN?": "Forgot PIN?", "Удалить все записи за этот день (оценки, сон, заметку)?": "Delete all entries for this day (scores, sleep, note)?", "Задайте новый пароль для входа по почте.": "Set a new password for email sign-in.", "Ссылка устарела — откройте её из письма ещё раз": "The link expired — open it from the email again"};
 function lang(){ try{ return (state&&state.set&&state.set.lang)||localStorage.getItem('sost.lang')||'ru'; }catch(e){ return 'ru'; } }
 function LOC(){ return lang()==='en'?'en-US':'ru-RU'; }
 function trText(t){
@@ -3317,6 +3571,7 @@ async function boot(){
 
   // 0) пришли по ссылке подтверждения почты → сохраняем сессию
   const fromLink=await handleAuthHash();
+  if(window.__recovery){ setTimeout(()=>{ try{ showNewPassDialog(); }catch(e){} }, 900); }
 
   // 0.5) ключ хранится зашифрованным PIN-ом → спросить PIN
   if(HAS_CRYPTO && localStorage.getItem('sost.wrap') && !key){
