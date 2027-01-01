@@ -60,17 +60,22 @@ a{color:#007AFF}
         <div style="flex:1"><div class="tname">Состояние</div><div class="tdesc">Дневник симптомов и самонаблюдения</div></div>
         <span class="chev">›</span>
       </a>
+      <a class="srow" href="#nastroenie" style="border-top:.5px solid rgba(60,60,67,.15)">
+        <img src="icons/mood-192.png" alt="Настроение">
+        <div style="flex:1"><div class="tname">Настроение</div><div class="tdesc">Дневник настроения на каждый день</div></div>
+        <span class="chev">›</span>
+      </a>
     </div>
-    <footer>© 2027 Состояние · <a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></footer>
+    <footer>© 2027 · <a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></footer>
   </div>
 
   <div id="appPage">
     <a class="nav" href="#home">‹ Приложения</a>
     <div class="top">
-      <img src="icons/icon-192.png" alt="Состояние">
-      <div><div class="tname" style="font-size:21px">Состояние</div><div class="tdesc" id="verLine">Дневник симптомов и самонаблюдения</div></div>
+      <img id="apIcon" src="icons/icon-192.png" alt="">
+      <div><div class="tname" id="apName" style="font-size:21px"></div><div class="tdesc" id="apSub"></div></div>
     </div>
-    <a class="btn primary" href="./">Открыть в браузере<span class="v" id="vSite"></span></a>
+    <a class="btn primary" id="btnOpen" href="./">Открыть в браузере<span class="v" id="vSite"></span></a>
     <a class="btn" id="btnApk" href="#" style="display:none">Android<span class="v"></span></a>
     <a class="btn" id="btnExe" href="#" style="display:none">Windows<span class="v"></span></a>
     <a class="btn" id="btnIpa" href="#" style="display:none">iOS<span class="v"></span></a>
@@ -78,48 +83,58 @@ a{color:#007AFF}
     <div class="card" id="latestCard"><div class="rbody" id="latestBody">Загрузка…</div></div>
     <div class="sec">Релизы</div>
     <div class="card" id="relList"><div class="rbody">Загрузка…</div></div>
-    <div class="note">Бесплатно, без рекламы. Записи шифруются на устройстве; в облако уходит только шифротекст.</div>
+    <div class="note" id="apNote">Бесплатно, без рекламы. Записи шифруются на устройстве; в облако уходит только шифротекст.</div>
   </div>
 </div>
 
 <script>
 (function(){
-  var REPO='6hcwmkdznv-crypto/sostoyanie';
+  var APPS={
+    sostoyanie:{repo:'6hcwmkdznv-crypto/sostoyanie', name:'Состояние', sub:'Дневник симптомов', icon:'icons/icon-192.png', site:'./'},
+    nastroenie:{repo:'6hcwmkdznv-crypto/nastroenie', name:'Настроение', sub:'Дневник настроения', icon:'icons/mood-192.png', site:'https://6hcwmkdznv-crypto.github.io/nastroenie/'}
+  };
+  var curApp=null;
   function size(b){ return b>1048576 ? (Math.round(b/1048576*10)/10).toString().replace('.',',')+' МБ' : Math.round(b/1024)+' КБ'; }
   function fmtDate(s){ try{ return new Date(s).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}); }catch(e){ return ''; } }
   function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+  function $(id){ return document.getElementById(id); }
+
   function route(){
-    var h=location.hash||'#home';
-    var app=document.getElementById('appPage'), home=document.getElementById('homePage');
-    if(h==='#sostoyanie'){ app.style.display='block'; home.style.display='none'; load(); }
-    else { app.style.display='none'; home.style.display='block'; }
+    var h=(location.hash||'#home').slice(1);
+    var app=$('appPage'), home=$('homePage');
+    if(APPS[h]){ curApp=APPS[h]; app.style.display='block'; home.style.display='none'; renderApp(curApp); loadReleases(curApp); }
+    else { curApp=null; app.style.display='none'; home.style.display='block'; }
     window.scrollTo(0,0);
   }
-  var loaded=false;
-  function load(){
-    if(loaded) return; loaded=true;
-    fetch('https://api.github.com/repos/'+REPO+'/releases?per_page=20')
+  function renderApp(a){
+    $('apIcon').src=a.icon; $('apName').textContent=a.name; $('apSub').textContent=a.sub;
+    $('btnOpen').href=a.site; $('vSite').textContent='';
+    ['btnApk','btnExe','btnIpa'].forEach(function(id){ var el=$(id); el.style.display='none'; el.href='#'; el.querySelector('.v').textContent=''; });
+    $('latestBody').textContent='Загрузка…'; $('relList').innerHTML='<div class="rbody">Загрузка…</div>';
+  }
+  function loadReleases(a){
+    fetch('https://api.github.com/repos/'+a.repo+'/releases?per_page=20')
       .then(function(r){ return r.json(); })
       .then(function(rels){
-        if(!rels || !rels.length){ document.getElementById('latestBody').textContent='Релизов пока нет'; document.getElementById('relList').innerHTML=''; return; }
-        var rel=rels[0], a=rel.assets||[];
-        document.getElementById('verLine').textContent='Дневник симптомов · '+(rel.tag_name||'');
-        document.getElementById('vSite').textContent=(rel.tag_name||'');
+        if(!rels || !rels.length){ $('latestBody').textContent='Релизов пока нет'; $('relList').innerHTML=''; return; }
+        var rel=rels[0], assets=rel.assets||[];
+        $('apSub').textContent=a.sub+' · '+(rel.tag_name||'');
+        $('vSite').textContent=(rel.tag_name||'');
         var put=function(id, pred){
-          for(var i=0;i<a.length;i++){ if(pred(a[i].name.toLowerCase())){ var el=document.getElementById(id); el.href=a[i].browser_download_url; el.style.display=''; el.querySelector('.v').textContent=a[i].name.split('.').pop().toUpperCase()+' · '+size(a[i].size); return; } }
+          for(var i=0;i<assets.length;i++){ if(pred(assets[i].name.toLowerCase())){ var el=$(id); el.href=assets[i].browser_download_url; el.style.display=''; el.querySelector('.v').textContent=assets[i].name.split('.').pop().toUpperCase()+' · '+size(assets[i].size); return; } }
         };
         put('btnApk', function(n){ return n.slice(-4)==='.apk'; });
         put('btnExe', function(n){ return n.slice(-4)==='.exe'; });
         put('btnIpa', function(n){ return n.slice(-4)==='.ipa'; });
-        document.getElementById('latestBody').innerHTML='<b>'+esc(rel.name||rel.tag_name||'')+'</b> · '+fmtDate(rel.published_at)+(rel.body? '<div style="margin-top:6px">'+esc(rel.body)+'</div>':'');
+        $('latestBody').innerHTML='<b>'+esc(rel.name||rel.tag_name||'')+'</b> · '+fmtDate(rel.published_at)+(rel.body? '<div style="margin-top:6px">'+esc(rel.body)+'</div>':'');
         var html='';
         for(var k=0;k<Math.min(rels.length,10);k++){
           var r=rels[k];
           html+='<a class="rel" href="'+r.html_url+'" target="_blank" rel="noopener"><b>'+esc(r.tag_name||r.name||'')+'</b><span class="date">'+fmtDate(r.published_at)+'</span><span class="chev">›</span></a>';
         }
-        document.getElementById('relList').innerHTML=html;
+        $('relList').innerHTML=html;
       })
-      .catch(function(){ document.getElementById('latestBody').textContent='Не удалось загрузить'; });
+      .catch(function(){ $('latestBody').textContent='Не удалось загрузить'; });
   }
   window.addEventListener('hashchange', route);
   route();
