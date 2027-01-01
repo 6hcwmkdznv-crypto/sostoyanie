@@ -9,79 +9,120 @@
 *{box-sizing:border-box}
 body{margin:0;background:#F2F2F7;color:#000;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
 @media (prefers-color-scheme: dark){body{background:#000;color:#fff}}
-.wrap{max-width:560px;margin:0 auto;padding:28px 20px 60px}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 60px}
 h1{font-size:30px;line-height:1.12;letter-spacing:.2px;margin:0 0 4px;font-weight:700}
-.sub{font-size:15px;color:rgba(60,60,67,.6);margin:0 0 22px}
+.sub{font-size:15px;color:rgba(60,60,67,.6);margin:0 0 18px}
 @media (prefers-color-scheme: dark){.sub{color:rgba(235,235,245,.6)}}
-.app{background:#fff;border-radius:24px;padding:20px;margin-bottom:16px}
-@media (prefers-color-scheme: dark){.app{background:#1C1C1E}}
-.top{display:flex;gap:16px;align-items:center;margin-bottom:14px}
-.top img{width:76px;height:76px;border-radius:20px;display:block;flex:none}
-.name{font-size:21px;font-weight:700;letter-spacing:.2px;line-height:1.15}
-.desc{font-size:14px;color:rgba(60,60,67,.6);margin-top:3px}
-@media (prefers-color-scheme: dark){.desc{color:rgba(235,235,245,.6)}}
-.btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:15px 18px;border-radius:16px;background:#F2F2F7;color:#000;text-decoration:none;font-size:17px;letter-spacing:.2px;margin-bottom:8px;transition:transform .12s}
-@media (prefers-color-scheme: dark){.btn{background:#2C2C2E;color:#fff}}
-.btn:active{transform:scale(.985)}
-.btn:last-child{margin-bottom:0}
+.card{background:#fff;border-radius:18px;overflow:hidden;margin-bottom:10px}
+@media (prefers-color-scheme: dark){.card{background:#1C1C1E}}
+.srow{display:flex;gap:12px;align-items:center;padding:12px 14px;text-decoration:none;color:inherit}
+.srow:active{background:rgba(0,0,0,.05)}
+.srow img{width:52px;height:52px;border-radius:13px;flex:none;display:block}
+.tname{font-size:16px;font-weight:600;letter-spacing:.1px;line-height:1.25}
+.tdesc{font-size:12.5px;color:rgba(60,60,67,.6);line-height:1.3}
+@media (prefers-color-scheme: dark){.tdesc{color:rgba(235,235,245,.6)}}
+.chev{color:#C7C7CC;font-size:22px;line-height:1;flex:none}
+.nav{display:inline-block;font-size:15px;color:#007AFF;text-decoration:none;margin-bottom:12px}
+.top{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.top img{width:64px;height:64px;border-radius:16px;flex:none;display:block}
+.btn{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:13px;padding:13px 14px;font-size:16px;color:inherit;text-decoration:none;margin-bottom:7px}
+@media (prefers-color-scheme: dark){.btn{background:#1C1C1E}}
+.btn:active{transform:scale(.99)}
 .btn.primary{background:#007AFF;color:#fff}
 .btn .v{font-size:13px;color:rgba(60,60,67,.55)}
 @media (prefers-color-scheme: dark){.btn .v{color:rgba(235,235,245,.55)}}
-.btn.primary .v{color:rgba(255,255,255,.75)}
-.note{font-size:13px;color:rgba(60,60,67,.6);margin-top:6px;line-height:1.4}
+.btn.primary .v{color:rgba(255,255,255,.8)}
+.sec{font-size:12px;letter-spacing:.2px;color:rgba(60,60,67,.6);padding:14px 4px 6px}
+@media (prefers-color-scheme: dark){.sec{color:rgba(235,235,245,.6)}}
+.rel{display:flex;gap:8px;align-items:center;padding:12px 14px;text-decoration:none;color:inherit;border-top:.5px solid rgba(60,60,67,.15)}
+.rel:first-child{border-top:0}
+.rel b{font-size:15px;font-weight:600}
+.rel .date{font-size:13px;color:rgba(60,60,67,.55);margin-left:auto}
+@media (prefers-color-scheme: dark){.rel .date{color:rgba(235,235,245,.55)}}
+.rbody{font-size:13px;color:rgba(60,60,67,.7);line-height:1.4;padding:8px 14px 12px}
+@media (prefers-color-scheme: dark){.rbody{color:rgba(235,235,245,.7)}}
+.note{font-size:13px;color:rgba(60,60,67,.6);line-height:1.4;margin-top:6px}
 @media (prefers-color-scheme: dark){.note{color:rgba(235,235,245,.6)}}
-footer{margin-top:26px;font-size:13px;color:rgba(60,60,67,.55)}
+footer{margin-top:24px;font-size:13px;color:rgba(60,60,67,.55)}
 @media (prefers-color-scheme: dark){footer{color:rgba(235,235,245,.55)}}
 a{color:#007AFF}
+#appPage{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Приложения</h1>
-  <p class="sub">Мои программы — скачать и открыть.</p>
-
-  <div class="app">
-    <div class="top">
-      <img src="icons/icon-192.png" alt="Состояние">
-      <div>
-        <div class="name">Состояние</div>
-        <div class="desc">Дневник симптомов и самонаблюдения</div>
-      </div>
+  <div id="homePage">
+    <h1>Приложения</h1>
+    <div class="sub">Мои программы — скачать и открыть.</div>
+    <div class="card">
+      <a class="srow" href="#sostoyanie">
+        <img src="icons/icon-192.png" alt="Состояние">
+        <div style="flex:1"><div class="tname">Состояние</div><div class="tdesc">Дневник симптомов и самонаблюдения</div></div>
+        <span class="chev">›</span>
+      </a>
     </div>
-    <a class="btn primary" id="btnOpen" href="./">Открыть в браузере<span class="v" id="vOpen">sosto.app</span></a>
-    <a class="btn" id="btnApk" href="#" style="display:none">Android<span class="v">APK</span></a>
-    <a class="btn" id="btnExe" href="#" style="display:none">Windows<span class="v">EXE</span></a>
-    <a class="btn" id="btnIpa" href="#" style="display:none">iOS<span class="v">IPA</span></a>
-    <div class="note">Бесплатно, без рекламы. Записи шифруются на устройстве; в облако уходит только шифротекст.</div>
+    <footer>© 2027 Состояние · <a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></footer>
   </div>
 
-  <footer>© 2027 Состояние · <a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></footer>
+  <div id="appPage">
+    <a class="nav" href="#home">‹ Приложения</a>
+    <div class="top">
+      <img src="icons/icon-192.png" alt="Состояние">
+      <div><div class="tname" style="font-size:21px">Состояние</div><div class="tdesc" id="verLine">Дневник симптомов и самонаблюдения</div></div>
+    </div>
+    <a class="btn primary" href="./">Открыть в браузере<span class="v" id="vSite"></span></a>
+    <a class="btn" id="btnApk" href="#" style="display:none">Android<span class="v"></span></a>
+    <a class="btn" id="btnExe" href="#" style="display:none">Windows<span class="v"></span></a>
+    <a class="btn" id="btnIpa" href="#" style="display:none">iOS<span class="v"></span></a>
+    <div class="sec">Что нового</div>
+    <div class="card" id="latestCard"><div class="rbody" id="latestBody">Загрузка…</div></div>
+    <div class="sec">Релизы</div>
+    <div class="card" id="relList"><div class="rbody">Загрузка…</div></div>
+    <div class="note">Бесплатно, без рекламы. Записи шифруются на устройстве; в облако уходит только шифротекст.</div>
+  </div>
 </div>
 
 <script>
 (function(){
-  var size=function(b){ return b>1048576 ? (Math.round(b/1048576*10)/10)+' МБ' : Math.round(b/1024)+' КБ'; };
-  fetch('https://api.github.com/repos/6hcwmkdznv-crypto/sostoyanie/releases/latest')
-    .then(function(r){ return r.json(); })
-    .then(function(rel){
-      var a=rel.assets||[];
-      var ver=rel.tag_name||'';
-      var put=function(id, pred){
-        var f=null; for(var i=0;i<a.length;i++){ if(pred(a[i].name.toLowerCase())){ f=a[i]; break; } }
-        if(!f) return;
-        var el=document.getElementById(id);
-        if(!el) return;
-        el.href=f.browser_download_url;
-        el.style.display='';
-        var v=el.querySelector('.v');
-        if(v && f.size) v.textContent=(el.querySelector('.v').textContent.split(' · ')[0])+' · '+size(f.size);
-      };
-      put('btnApk', function(n){ return n.slice(-4)==='.apk'; });
-      put('btnExe', function(n){ return n.slice(-4)==='.exe'; });
-      put('btnIpa', function(n){ return n.slice(-4)==='.ipa'; });
-      if(ver){ var vo=document.getElementById('vOpen'); if(vo) vo.textContent=ver; }
-    })
-    .catch(function(){});
+  var REPO='6hcwmkdznv-crypto/sostoyanie';
+  function size(b){ return b>1048576 ? (Math.round(b/1048576*10)/10).toString().replace('.',',')+' МБ' : Math.round(b/1024)+' КБ'; }
+  function fmtDate(s){ try{ return new Date(s).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}); }catch(e){ return ''; } }
+  function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+  function route(){
+    var h=location.hash||'#home';
+    var app=document.getElementById('appPage'), home=document.getElementById('homePage');
+    if(h==='#sostoyanie'){ app.style.display='block'; home.style.display='none'; load(); }
+    else { app.style.display='none'; home.style.display='block'; }
+    window.scrollTo(0,0);
+  }
+  var loaded=false;
+  function load(){
+    if(loaded) return; loaded=true;
+    fetch('https://api.github.com/repos/'+REPO+'/releases?per_page=20')
+      .then(function(r){ return r.json(); })
+      .then(function(rels){
+        if(!rels || !rels.length){ document.getElementById('latestBody').textContent='Релизов пока нет'; document.getElementById('relList').innerHTML=''; return; }
+        var rel=rels[0], a=rel.assets||[];
+        document.getElementById('verLine').textContent='Дневник симптомов · '+(rel.tag_name||'');
+        document.getElementById('vSite').textContent=(rel.tag_name||'');
+        var put=function(id, pred){
+          for(var i=0;i<a.length;i++){ if(pred(a[i].name.toLowerCase())){ var el=document.getElementById(id); el.href=a[i].browser_download_url; el.style.display=''; el.querySelector('.v').textContent=a[i].name.split('.').pop().toUpperCase()+' · '+size(a[i].size); return; } }
+        };
+        put('btnApk', function(n){ return n.slice(-4)==='.apk'; });
+        put('btnExe', function(n){ return n.slice(-4)==='.exe'; });
+        put('btnIpa', function(n){ return n.slice(-4)==='.ipa'; });
+        document.getElementById('latestBody').innerHTML='<b>'+esc(rel.name||rel.tag_name||'')+'</b> · '+fmtDate(rel.published_at)+(rel.body? '<div style="margin-top:6px">'+esc(rel.body)+'</div>':'');
+        var html='';
+        for(var k=0;k<Math.min(rels.length,10);k++){
+          var r=rels[k];
+          html+='<a class="rel" href="'+r.html_url+'" target="_blank" rel="noopener"><b>'+esc(r.tag_name||r.name||'')+'</b><span class="date">'+fmtDate(r.published_at)+'</span><span class="chev">›</span></a>';
+        }
+        document.getElementById('relList').innerHTML=html;
+      })
+      .catch(function(){ document.getElementById('latestBody').textContent='Не удалось загрузить'; });
+  }
+  window.addEventListener('hashchange', route);
+  route();
 })();
 </script>
 </body>
